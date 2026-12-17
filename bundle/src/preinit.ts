@@ -25,6 +25,10 @@ onModuleFirstRequired(IndexModuleId, function onIndexRequired() {
         // @as-require
         import('@veylcord/discord/preinit')
 
+        // Before any module of Discord, as they read their colors once
+        // @as-require
+        import('~/themes/preinit')
+
         onModuleInitialized(IndexModuleId, function onIndexInitialized() {
             if (__DEV__)
                 nativeLoggingHook(`\u001b[31m--- INIT STAGE ---\u001b[0m`, 1)

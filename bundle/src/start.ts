@@ -3,6 +3,7 @@ import '@veylcord/discord/start'
 
 // Always on, so before any plugin
 import '~/badges'
+import '~/themes/start'
 
 // Run all start plugins
 import '~/plugins/start'

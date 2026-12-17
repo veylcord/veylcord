@@ -15,10 +15,12 @@ import VeylcordLicenseSetting from './definitions/VeylcordLicenseSetting'
 import VeylcordNetworkSetting from './definitions/VeylcordNetworkSetting'
 import VeylcordSetting from './definitions/VeylcordSetting'
 import VeylcordSourceRepositorySetting from './definitions/VeylcordSourceRepositorySetting'
+import VeylcordThemesSetting from './definitions/VeylcordThemesSetting'
 import VeylcordVersionSetting from './definitions/VeylcordVersionSetting'
 
 registerSettingsItems({
     [Setting.Veylcord]: VeylcordSetting,
+    [Setting.VeylcordThemes]: VeylcordThemesSetting,
     [Setting.VeylcordNetwork]: VeylcordNetworkSetting,
     [Setting.VeylcordSourceRepository]: VeylcordSourceRepositorySetting,
     [Setting.VeylcordLicense]: VeylcordLicenseSetting,
@@ -37,6 +39,10 @@ registerSettingsSection('VEYLCORD', {
     // Only the Android loader has the network engine
     settings:
         Platform.OS === 'android'
-            ? [Setting.Veylcord, Setting.VeylcordNetwork]
-            : [Setting.Veylcord],
+            ? [
+                  Setting.Veylcord,
+                  Setting.VeylcordThemes,
+                  Setting.VeylcordNetwork,
+              ]
+            : [Setting.Veylcord, Setting.VeylcordThemes],
 })

@@ -52,6 +52,7 @@ class Main : IXposedHookLoadPackage, IXposedHookZygoteInit {
         discordDevSupport,
         additionalBridgeMethods,
         pluginLoader,
+        themeSupport,
         pluginMethods,
         pluginInstallMethods,
         veylcordScriptLoader,

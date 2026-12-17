@@ -15,6 +15,7 @@ Veylcord is a client modification for Discord mobile. This repository is a monor
 ## ✨ Features
 
 - **🔌 Plugins**: Silent Typing, No Reply Mention and Clean Links are built in, and you can [write your own](docs/plugins.md) and [share it with everyone](CONTRIBUTING.md)
+- **🎨 Themes**: Change the colors of the whole app, with nine built-in themes or [your own](docs/themes.md)
 - **🧪 Experiments**: Try out Discord's new features before they're rolled out
 - **🛡️ No Track**: Turn off Discord and Sentry analytics
 - **🌐 Network engine**: Connect on networks that block Discord, without a VPN app (Android only, [how it works](docs/network-engine.md))

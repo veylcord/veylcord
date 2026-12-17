@@ -2,6 +2,7 @@ export const Setting = {
     // MAIN SETTINGS
 
     Veylcord: 'Veylcord',
+    VeylcordThemes: 'VeylcordThemes',
     VeylcordNetwork: 'VeylcordNetwork',
 
     // SUBSETTINGS
@@ -22,5 +23,6 @@ export const Setting = {
 
 export const RouteNames = {
     [Setting.Veylcord]: 'Veylcord',
+    [Setting.VeylcordThemes]: 'Themes',
     [Setting.VeylcordNetwork]: 'Network',
 } as const

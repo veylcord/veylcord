@@ -65,6 +65,9 @@ export namespace DiscordModules {
             callback(cb: () => void): void
             throttledCallback(): unknown
 
+            /** Tells everyone who listens that something changed. */
+            emitChange(): void
+
             getName(): string
 
             __getLocalVars?(): object
