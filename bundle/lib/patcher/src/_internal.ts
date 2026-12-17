@@ -165,7 +165,8 @@ export function createProxyTarget(target: UnknownFunction): any {
             // biome-ignore lint/complexity/useArrowFunction: We need a function that has a constructor
             return function () {}.bind(undefined)
         } catch {
-            return () => {}
+            // Not an arrow function, builds turn those into functions with a prototype
+            return { target() {} }.target
         }
     }
 
