@@ -2,6 +2,10 @@ name: Plugins
 
 # Publishes the plugins in bundle/plugins as a plugin repository, see docs/plugins.md
 on:
+  push:
+    branches: [main]
+    paths:
+      - bundle/plugins/**
   workflow_dispatch:
 
 concurrency:
@@ -56,3 +60,29 @@ jobs:
           # The index comes last, so it never names a file that is still missing.
           gh release upload "$TAG" ./*.zip --clobber
           gh release upload "$TAG" index.json --clobber
+
+      - name: Share on Discord
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          DISCORD_PLUGINS_WEBHOOK: ${{ secrets.DISCORD_PLUGINS_WEBHOOK }}
+        working-directory: bundle
+        run: |
+          if [ -z "$DISCORD_PLUGINS_WEBHOOK" ]; then
+            echo "::notice::Set the secret DISCORD_PLUGINS_WEBHOOK to share the plugins on Discord."
+            exit 0
+          fi
+
+          # The release remembers which versions are in the channel already.
+          assets=$(gh release view "$TAG" --json assets --jq '.assets[].name')
+          if grep -qx announced.json <<< "$assets"; then
+            gh release download "$TAG" --pattern announced.json --dir dist/announced
+          fi
+
+          status=0
+          deno run plugins:announce dist/plugins/index.json \
+            dist/announced/announced.json dist/announced.json || status=$?
+          if [ -f dist/announced.json ]; then
+            gh release upload "$TAG" dist/announced.json --clobber
+          fi
+          exit "$status"

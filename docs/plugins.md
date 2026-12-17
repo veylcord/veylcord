@@ -177,9 +177,9 @@ The **Check plugins** workflow runs for every pull request. Its summary page lis
 2. Read every file of the plugin. Ask about everything that you don't understand.
 3. For an update, make sure that it comes from the plugin's author.
 4. Download `plugins` from the workflow's summary page, and try the ZIP file on a phone.
-5. Merge, and run the **Plugins** workflow under **Actions**. Phones get the plugin with their next update check.
+5. Merge. The **Plugins** workflow then publishes the plugin by itself, and shares it on Discord if that is set up. Phones get it with their next update check.
 
-To remove a plugin, delete its folder and run the workflow again. **Phones that already have it keep it.** If it is harmful, also publish a higher version of it that does nothing, and warn the users.
+To remove a plugin, delete its folder on `main`. The workflow then publishes the list without it. **Phones that already have it keep it.** If it is harmful, also publish a higher version of it that does nothing, and warn the users.
 
 ### Set up GitHub
 
@@ -188,6 +188,18 @@ Do this once, in the settings of the repository:
 1. Under **Actions** > **General**, choose **Require approval for all external contributors**.
 2. Under **Rules** > **Rulesets**, make a rule for the branch `main` that requires a pull request and the status check **Check plugins**. The check appears in the list after it ran once. Add yourself to the bypass list if you want to push without a pull request. The **Release** workflow can't push the new version number to `main` with this rule, so raise it there before you run the workflow.
 3. Run the **Plugins** workflow once. Until then, the app finds no repository at the address above.
+
+### Share plugins on Discord
+
+The **Plugins** workflow can write into a channel of your Discord server when a plugin is new or has a new version:
+
+1. In Discord, open the settings of a text channel, then **Integrations** > **Webhooks** > **New Webhook**. Choose a name and a picture, and copy the address of the webhook.
+2. On GitHub, open **Settings** > **Secrets and variables** > **Actions**, and add a repository secret with the name `DISCORD_PLUGINS_WEBHOOK` and the address as its value.
+3. Run the **Plugins** workflow under **Actions**. The first run shares every plugin, later runs only what is new.
+
+Everyone who has the address can write into the channel, so never put it into a file or a message. If someone got it, delete the webhook in Discord and make a new one.
+
+The file `announced.json` in the release `plugins` remembers which versions are in the channel. Delete it there to share every plugin again.
 
 ## Publish your own repository
 
@@ -201,7 +213,7 @@ deno run plugins --url https://example.com/plugins
 
 Upload everything in `dist/plugins`. Users add `https://example.com/plugins/index.json` as **Repository URL** on the page behind the gear.
 
-On GitHub, run the **Plugins** workflow instead. It puts the files into a release named `plugins`. The address is then `https://github.com/<owner>/<name>/releases/download/plugins/index.json`. In a fork, first enable the workflows under **Actions**, and remove the plugins that aren't yours.
+On GitHub, the **Plugins** workflow does this instead, for every change of `bundle/plugins` on `main` or when you run it. It puts the files into a release named `plugins`. The address is then `https://github.com/<owner>/<name>/releases/download/plugins/index.json`. In a fork, first enable the workflows under **Actions**, and remove the plugins that aren't yours.
 
 For an update, raise the `version` in `manifest.json` and publish again. Never change a version that is already published.
 
@@ -212,6 +224,7 @@ For an update, raise the `version` in `manifest.json` and publish again. Never c
 | Built-in plugins with modules shaped like the ones in Discord 352.6, through the real patcher and module finder | `bundle/src/plugins/tests` |
 | The build, and the script that comes out of it, run by Veylcord's own loader code | `bundle/scripts/external-plugins` |
 | The rules for pull requests, with real commits | `check.test.ts` in the same folder |
+| The messages on Discord, with an imitated Discord | `announce.test.ts` in the same folder |
 | Installation from a repository with the code that runs on the phone | `BuiltPluginsTest` in `android` |
 
 Each script is also compiled with Discord's version of Hermes during the build.

@@ -32,6 +32,7 @@
     "types": "deno run --permission-set=types scripts/types.ts",
     "plugins": "deno run --permission-set=build scripts/external-plugins/index.ts",
     "plugins:check": "deno run --permission-set=build scripts/external-plugins/check.ts",
+    "plugins:announce": "deno run --permission-set=announce scripts/external-plugins/announce.ts",
     "test": "vitest run"
   },
   "trustedDependencies": [

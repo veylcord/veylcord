@@ -18,6 +18,12 @@
       "sys": true,
       "run": true,
       "ffi": true
+    },
+    "announce": {
+      "read": true,
+      "write": ["./dist"],
+      "net": ["discord.com", "canary.discord.com", "ptb.discord.com", "discordapp.com"],
+      "env": ["DISCORD_PLUGINS_WEBHOOK"]
     }
   }
 }
