@@ -43,6 +43,7 @@ internal abstract class EngineTest {
         secureDns: Boolean = true,
         timeoutMs: Int = 1_500,
         now: () -> Long = System::currentTimeMillis,
+        strategies: List<Strategy> = Strategy.entries,
     ): NetworkEngine {
         val store = store()
         if (consent != null) store.updateSettings { NetworkSettings(consent, secureDns) }
@@ -61,7 +62,7 @@ internal abstract class EngineTest {
             ),
             distances = distances,
             workers = workers,
-            strategies = Strategy.entries.filter(desync::supports),
+            strategies = strategies.filter(desync::supports),
             log = EngineLog { _, message -> logs += message },
             now = now,
             onStatus = { network.statuses += it },

@@ -234,8 +234,9 @@ internal class ReliabilityTest : EngineTest() {
         learn()
         assertTrue(assertNotNull(store().profile(network.state.id)).strategy != Strategy.DIRECT.id)
 
-        network.filtering = Filtering.RESET_PIECES
-        val engine = engine()
+        // The others work here as well, and then it keeps the first of them.
+        network.filtering = Filtering.RESET_SEVERAL_RECORDS
+        val engine = engine(strategies = Strategy.entries.filter { it == Strategy.DIRECT || it.recordCuts.isNotEmpty() })
         val proxy = engine.proxy()
         engine.start()
         engine.await(EngineStatus.DISABLED)

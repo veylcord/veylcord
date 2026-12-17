@@ -211,6 +211,32 @@ class PluginDependencyGraphTest {
     }
 
     @Test
+    fun `every dropped dependency is reported, in any order of the plugins`() {
+        val bad1 = manifest("bad1", dependencies = arrayOf("absent" to dep()))
+        val bad2 = manifest("bad2", dependencies = arrayOf("bad1" to dep()))
+        val top = manifest("top", dependencies = arrayOf("bad1" to dep(), "bad2" to dep()))
+
+        for (manifests in listOf(
+            arrayOf(bad1, bad2, top),
+            arrayOf(bad1, top, bad2),
+            arrayOf(bad2, bad1, top),
+            arrayOf(bad2, top, bad1),
+            arrayOf(top, bad1, bad2),
+            arrayOf(top, bad2, bad1),
+        )) {
+            val order = graphOf(*manifests).loadOrder()
+
+            assertEquals(
+                listOf("missing dependency 'bad1'", "missing dependency 'bad2'"),
+                order.dropped["top"]?.map { it.reason },
+                "order: ${manifests.map { it.id }}",
+            )
+            assertTrue(order.ordered.isEmpty())
+            assertTrue(order.satisfied.isEmpty())
+        }
+    }
+
+    @Test
     fun `an optional dependency never drops the dependent`() {
         val order = graphOf(
             manifest("a", dependencies = arrayOf("absent" to dep(optional = true))),

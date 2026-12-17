@@ -98,38 +98,28 @@ class PluginDependencyGraph(private val manifests: Map<String, PluginManifest>) 
      * [LoadOrder.satisfied].
      */
     fun loadOrder(): LoadOrder {
-        val dropped = mutableMapOf<String, List<DependencyProblem>>()
-        val satisfied = mutableMapOf<String, Set<String>>()
+        val droppedIds = mutableSetOf<String>()
 
-        var changed = true
-        while (changed) {
-            changed = false
+        // A dropped dependency is considered absent.
+        fun problemIn(depId: String, dep: PluginDependency) =
+            problemOf(depId, dep, if (depId in droppedIds) null else manifests[depId]?.version)
 
-            for ((id, manifest) in manifests) {
-                if (id in dropped) continue
+        fun requiredProblems(manifest: PluginManifest) = manifest.dependencies
+            .filterValues { !it.optional }
+            .mapNotNull { (depId, dep) -> problemIn(depId, dep) }
 
-                val problems = mutableListOf<DependencyProblem>()
-                val linkable = mutableSetOf<String>()
+        do {
+            val changed = manifests
+                .filter { (id, manifest) -> id !in droppedIds && requiredProblems(manifest).isNotEmpty() }
+                .keys
+            droppedIds += changed
+        } while (changed.isNotEmpty())
 
-                for ((depId, dep) in manifest.dependencies) {
-                    // A dropped dependency is considered absent.
-                    val version = if (depId in dropped) null else manifests[depId]?.version
-                    val problem = problemOf(depId, dep, version)
-
-                    when {
-                        problem == null -> linkable += depId
-                        !dep.optional -> problems += problem
-                    }
-                }
-
-                if (problems.isEmpty()) {
-                    satisfied[id] = linkable
-                } else {
-                    dropped[id] = problems
-                    satisfied -= id
-                    changed = true
-                }
-            }
+        // Only now all the dropped ones are known, so the problems don't depend on the order of the plugins.
+        val (droppedManifests, loadable) = manifests.entries.partition { it.key in droppedIds }
+        val dropped = droppedManifests.associate { (id, manifest) -> id to requiredProblems(manifest) }
+        val satisfied = loadable.associate { (id, manifest) ->
+            id to manifest.dependencies.filter { (depId, dep) -> problemIn(depId, dep) == null }.keys
         }
 
         val remaining = manifests.keys.filterTo(mutableSetOf()) { it !in dropped }

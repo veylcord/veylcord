@@ -53,8 +53,8 @@ internal enum class Filtering {
     /** Also puts TLS records back together, which no strategy can get around. */
     RESET_BY_HANDSHAKE,
 
-    /** Blocks nobody, but doesn't like ClientHellos in pieces. */
-    RESET_PIECES,
+    /** Blocks nobody, but doesn't understand ClientHellos in several TLS records. */
+    RESET_SEVERAL_RECORDS,
 }
 
 /**
@@ -181,28 +181,25 @@ internal class FakeNetwork : AutoCloseable {
             return input.readExactly(size).also { seen.write(it) }
         }
 
-        if (filtering == Filtering.RESET_PIECES) {
-            val buffer = ByteArray(64 * 1024)
-            val size = input.read(buffer)
-            seen.write(buffer, 0, size)
-            if (address != DNS_SERVER && HOSTS.none { it in seen.toString(Charsets.ISO_8859_1) }) {
-                return client.setSoLinger(true, 0)
-            }
-        } else if (filtering != Filtering.NONE) {
+        if (filtering != Filtering.NONE) {
             var handshake = record()
-            if (filtering == Filtering.RESET_BY_HANDSHAKE) {
-                fun size() = handshake.drop(1).take(3).fold(0) { size, byte -> (size shl 8) or (byte.toInt() and 0xff) }
-                while (handshake.size < 4 || handshake.size < 4 + size()) handshake += record()
-            }
+            fun size() = handshake.drop(1).take(3).fold(0) { size, byte -> (size shl 8) or (byte.toInt() and 0xff) }
+            fun isWhole() = handshake.size >= 4 && handshake.size >= 4 + size()
+            if (filtering == Filtering.RESET_BY_HANDSHAKE) while (!isWhole()) handshake += record()
+
             val text = handshake.toString(Charsets.ISO_8859_1)
-            if (filtering == Filtering.DELAY_BY_RECORD) Thread.sleep(if (HOSTS.any { it in text }) 300 else 0)
-            else if (HOSTS.any { it in text }) {
-                blockedConnections.incrementAndGet()
-                if (punishes) punished += address
-                Thread.sleep(latencyMs)
-                if (filtering == Filtering.DROP_BY_RECORD) Thread.sleep(60_000)
-                client.setSoLinger(true, 0)
-                return
+            val named = HOSTS.any { it in text }
+            when {
+                filtering == Filtering.RESET_SEVERAL_RECORDS -> if (!isWhole()) return client.setSoLinger(true, 0)
+                filtering == Filtering.DELAY_BY_RECORD -> if (named) Thread.sleep(300)
+                named -> {
+                    blockedConnections.incrementAndGet()
+                    if (punishes) punished += address
+                    Thread.sleep(latencyMs)
+                    if (filtering == Filtering.DROP_BY_RECORD) Thread.sleep(60_000)
+                    client.setSoLinger(true, 0)
+                    return
+                }
             }
             if (address in punished) return Thread.sleep(60_000)
         }
