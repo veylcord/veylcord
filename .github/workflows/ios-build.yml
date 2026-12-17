@@ -1,20 +1,96 @@
 name: "iOS: Build"
 
+# Builds the iOS loader only. It never downloads, changes or publishes Discord itself:
+# the result goes into the person's own copy of the app.
+
 on:
-  pull_request:
-    types: [opened, synchronize, reopened]
+  push:
+    branches: [main]
     paths:
       - 'ios/**'
-      - 'bundle/**'
-      - '.github/workflows/ios-*.yml'
+      - 'core/**'
+      - 'gradle/libs.versions.toml'
+      - '.github/workflows/ios-build.yml'
+  pull_request:
+    paths:
+      - 'ios/**'
+      - 'core/**'
+      - 'gradle/libs.versions.toml'
+      - '.github/workflows/ios-build.yml'
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+env:
+  # Keep in sync with `javaVersion` in gradle/libs.versions.toml.
+  JAVA_VERSION: 25
+  THEOS: ${{ github.workspace }}/theos
 
 jobs:
-  build-check:
-    name: Build Check
-    uses: ./.github/workflows/ios-deploy.yml
-    with:
-      ipa_url: ""
-      is_testflight: false
-      release: false
-      caller_workflow: "ci"
-    secrets: inherit
+  build:
+    name: Build the loader
+    runs-on: macos-15
+    timeout-minutes: 45
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Setup JDK
+        uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: ${{ env.JAVA_VERSION }}
+
+      - name: Setup Deno
+        uses: denoland/setup-deno@v2
+        with:
+          deno-version-file: bundle/.dvmrc
+
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v6
+
+      - name: Setup Theos
+        run: |
+          brew install ldid make xz
+          echo "$(brew --prefix make)/libexec/gnubin" >> "$GITHUB_PATH"
+          git clone --depth 1 --recursive --shallow-submodules https://github.com/theos/theos "$THEOS"
+          sdk=$(sed -n 's/^SDK *= *//p' ios/Makefile)
+          curl -fsSL --retry 3 "https://github.com/theos/sdks/archive/master.tar.gz" | tar -xz -C "$RUNNER_TEMP"
+          mkdir -p "$THEOS/sdks"
+          mv "$RUNNER_TEMP/sdks-master/$sdk.sdk" "$THEOS/sdks/"
+
+      - name: Build the package
+        run: ./gradlew :ios:packageTweak
+
+      # The linker accepts missing symbols, as Discord provides some. Ours have to be inside.
+      - name: Check the package
+        run: |
+          mkdir -p dist
+          cp ios/packages/*.deb dist/
+          dylib=$(find ios/.theos/_ -name VeylcordTweak.dylib | head -n 1)
+          cp "$dylib" dist/
+          lipo -info dist/VeylcordTweak.dylib
+          size -m -l dist/VeylcordTweak.dylib > sections.txt
+          grep __vbundle sections.txt
+          grep __vmanifest sections.txt
+          nm -mu dist/VeylcordTweak.dylib | grep 'dynamically looked up' | awk '{print $NF == "up)" ? $(NF-3) : $0}' | sort -u > missing.txt || true
+          echo "Symbols that Discord has to provide:"
+          c++filt < missing.txt
+          if grep -E 'Veylcord|_Register' missing.txt; then
+            echo "::error::Symbols of the loader itself are missing"
+            exit 1
+          fi
+
+      - name: Upload
+        uses: actions/upload-artifact@v7
+        with:
+          name: veylcord-ios
+          path: dist/*
+          if-no-files-found: error
