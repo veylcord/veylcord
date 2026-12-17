@@ -4,7 +4,9 @@ ARCHS = arm64
 INSTALL_TARGET_PROCESSES = Discord
 THEOS_PACKAGE_SCHEME = rootless
 FINALPACKAGE = 1
-VERSION_CODE = 1.0.0
+# Gradle passes the real versions, see build.gradle.kts
+VERSION_CODE ?= 1.0.0
+API_VERSION_CODE ?= 1.0.0
 
 THEOS ?= $(HOME)/theos
 export THEOS
@@ -14,7 +16,7 @@ include $(THEOS)/makefiles/common.mk
 TWEAK_NAME = VeylcordTweak
 
 VeylcordTweak_FILES = $(wildcard Sources/*.x Sources/*.xm Sources/*.m Sources/*.mm Sources/**/*.x Sources/**/*.xm Sources/**/*.m Sources/**/*.mm)
-VeylcordTweak_CFLAGS = -fobjc-arc -DPACKAGE_VERSION='@"$(THEOS_PACKAGE_BASE_VERSION)"' -DVERSION_CODE='@"$(VERSION_CODE)"' -I$(THEOS_PROJECT_DIR)/Headers
+VeylcordTweak_CFLAGS = -fobjc-arc -DPACKAGE_VERSION='@"$(THEOS_PACKAGE_BASE_VERSION)"' -DVERSION_CODE='@"$(VERSION_CODE)"' -DAPI_VERSION_CODE='@"$(API_VERSION_CODE)"' -I$(THEOS_PROJECT_DIR)/Headers
 VeylcordTweak_CCFLAGS = -std=c++17 -Wno-c++11-narrowing -I$(THEOS_PROJECT_DIR)/Headers
 VeylcordTweak_FRAMEWORKS = Foundation UIKit CoreGraphics CoreText CoreFoundation UniformTypeIdentifiers
 VeylcordTweak_LDFLAGS = -undefined dynamic_lookup -lz
@@ -22,10 +24,8 @@ VeylcordTweak_LDFLAGS = -undefined dynamic_lookup -lz
 ifneq ($(VEYLCORD_CORE_LIB),)
 VeylcordTweak_LDFLAGS += -Wl,-force_load,$(VEYLCORD_CORE_LIB)
 else
-VeylcordTweak_FRAMEWORKS += VeylcordCore
-VeylcordTweak_CFLAGS += -F$(VEYLCORD_CORE_FW)
-VeylcordTweak_CCFLAGS += -F$(VEYLCORD_CORE_FW)
-VeylcordTweak_LDFLAGS += -F$(VEYLCORD_CORE_FW) -Wl,-force_load,$(VEYLCORD_CORE_FW)/VeylcordCore
+# The framework is static, so loading its binary is all that's needed
+VeylcordTweak_LDFLAGS += -Wl,-force_load,$(VEYLCORD_CORE_FW)/VeylcordCore
 endif
 
 ifneq ($(VEYLCORD_BUNDLE_DIR),)
