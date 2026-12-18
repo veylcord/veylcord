@@ -27,15 +27,15 @@
                     android:id="@+id/open_updates"
                     style="@style/BarButton"
                     android:contentDescription="@string/updates"
-                    android:src="@drawable/ic_updates"/>
+                    android:src="@drawable/ic_update"/>
 
             <View
                     android:id="@+id/badge"
                     android:layout_width="7dp"
                     android:layout_height="7dp"
                     android:layout_gravity="top|end"
-                    android:layout_marginTop="11dp"
-                    android:layout_marginEnd="11dp"
+                    android:layout_marginTop="10dp"
+                    android:layout_marginEnd="10dp"
                     android:background="@drawable/badge"
                     android:visibility="gone"/>
         </FrameLayout>
@@ -84,7 +84,7 @@
             <TextView
                     android:id="@+id/headline"
                     style="@style/Page.Headline"
-                    android:layout_marginTop="24dp"
+                    android:layout_marginTop="20dp"
                     android:accessibilityHeading="true"
                     android:accessibilityLiveRegion="polite"/>
 
@@ -111,46 +111,60 @@
                     android:id="@+id/notice"
                     layout="@layout/notice"/>
 
+            <TextView
+                    android:id="@+id/versions_title"
+                    style="@style/Page.Section"
+                    android:text="@string/versions"/>
+
             <app.veylcord.launcher.ui.VersionTable
                     android:id="@+id/versions"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="28dp"
                     android:paddingStart="@dimen/page"
                     android:paddingEnd="@dimen/page"/>
-
-            <include layout="@layout/line"/>
 
             <LinearLayout
                     android:id="@+id/facts"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:orientation="vertical"
-                    android:paddingTop="8dp"
-                    android:paddingBottom="8dp">
+                    android:orientation="vertical">
+
+                <include layout="@layout/line"/>
 
                 <app.veylcord.launcher.ui.FactView
                         android:id="@+id/updated"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
+                        android:layout_marginTop="8dp"
+                        app:icon="@drawable/ic_calendar"
                         app:title="@string/fact_updated"/>
 
                 <app.veylcord.launcher.ui.FactView
                         android:id="@+id/size"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
+                        android:layout_marginBottom="8dp"
+                        app:icon="@drawable/ic_storage"
                         app:title="@string/fact_size"/>
             </LinearLayout>
 
-            <include
-                    android:id="@+id/actions_line"
-                    layout="@layout/line"/>
+            <include layout="@layout/line"/>
 
             <app.veylcord.launcher.ui.RowView
                     android:id="@+id/updates"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp"
+                    app:icon="@drawable/ic_update"
                     app:title="@string/updates"
+                    app:trailing="next"/>
+
+            <app.veylcord.launcher.ui.RowView
+                    android:id="@+id/history"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    app:icon="@drawable/ic_history"
+                    app:title="@string/history"
                     app:trailing="next"/>
 
             <app.veylcord.launcher.ui.RowView
@@ -158,6 +172,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     app:body="@string/details_body"
+                    app:icon="@drawable/ic_info"
                     app:title="@string/details"
                     app:trailing="next"/>
 
@@ -166,12 +181,14 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:visibility="gone"
-                    app:body="@string/keep_body"/>
+                    app:body="@string/keep_body"
+                    app:icon="@drawable/ic_refresh"/>
 
             <app.veylcord.launcher.ui.RowView
                     android:id="@+id/remove"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
+                    app:icon="@drawable/ic_trash"
                     app:title="@string/action_remove_app"/>
 
             <TextView

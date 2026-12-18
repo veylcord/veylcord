@@ -51,6 +51,13 @@ internal class LauncherModel(private val context: Context) {
     private val _state = MutableStateFlow(State(check = Check(at = preferences.checkedAt)))
     val state: StateFlow<State> = _state.asStateFlow()
 
+    private val github = GitHub(https, BuildConfig.REPOSITORY)
+    private val _history = MutableStateFlow(History())
+
+    /** Veylcord's commits, for the Git log. Only loaded when the user looks at it. */
+    val history: StateFlow<History> = _history.asStateFlow()
+    private var historyJob: Job? = null
+
     private var job: Job? = null
     private var checkJob: Job? = null
     private var lastCheck: Long? = null
@@ -262,8 +269,9 @@ internal class LauncherModel(private val context: Context) {
     private suspend fun loadNews() {
         _state.update { it.copy(news = it.news.copy(isLoading = true)) }
         val news = try {
-            val notes = onIo { https.fetchNotes(BuildConfig.REPOSITORY) }
-            News(notes = notes, changes = onIo { https.fetchChanges(BuildConfig.REPOSITORY) })
+            // The user asked, so what is in memory isn't new enough.
+            val notes = onIo { github.notes(maxAge = 0) }
+            News(notes = notes, changes = onIo { github.commits(page = 1, maxAge = 0) }.commits)
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {
@@ -271,6 +279,85 @@ internal class LauncherModel(private val context: Context) {
             _state.value.news.copy(isLoading = false, hasFailed = true)
         }
         _state.update { it.copy(news = news) }
+    }
+
+    /** Loads the first page of the Git log, and what is known about the repository. [refresh] asks GitHub again. */
+    fun loadHistory(refresh: Boolean = false) {
+        if (!canUpdate || historyJob?.isActive == true) return
+        if (!refresh && _history.value.commits.isNotEmpty()) return
+        val maxAge = if (refresh) 0 else KEEP_HISTORY
+        _history.update { it.copy(isLoading = true, failure = null, isMoreFailed = false) }
+        historyJob = scope.launch {
+            try {
+                val first = onIo { github.commits(page = 1, maxAge) }
+                _history.update {
+                    it.copy(
+                        commits = first.commits,
+                        nextPage = if (first.hasMore) 2 else null,
+                        isLoading = false,
+                        loadedAt = Instant.ofEpochMilli(first.at),
+                    )
+                }
+                // Only for a better overview. The list is worth as much without it.
+                val overview = Overview(
+                    branch = onIo { runCatching { github.branch(maxAge = KEEP_REPOSITORY) }.getOrNull() },
+                    tag = onIo { runCatching { github.notes(maxAge)?.tag }.getOrNull() },
+                    count = onIo { runCatching { github.count(first, maxAge) }.getOrNull() },
+                )
+                _history.update { it.copy(overview = overview) }
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                Log.i(TAG, "Couldn't load the Git log", e)
+                _history.update { it.copy(isLoading = false, failure = e.toFailure()) }
+            }
+        }
+    }
+
+    /** Loads the next page of the Git log, if there is one. */
+    fun loadMoreHistory() {
+        val page = _history.value.nextPage ?: return
+        if (historyJob?.isActive == true || _history.value.commits.isEmpty()) return
+        _history.update { it.copy(isLoadingMore = true, failure = null, isMoreFailed = false) }
+        historyJob = scope.launch {
+            try {
+                val next = onIo { github.commits(page, KEEP_HISTORY) }
+                _history.update { history ->
+                    history.copy(
+                        // New commits move the others to later pages, so some can come twice.
+                        commits = (history.commits + next.commits).distinctBy(Commit::sha),
+                        nextPage = if (next.hasMore) page + 1 else null,
+                        isLoadingMore = false,
+                    )
+                }
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                Log.i(TAG, "Couldn't load more of the Git log", e)
+                _history.update { it.copy(isLoadingMore = false, failure = e.toFailure(), isMoreFailed = true) }
+            }
+        }
+    }
+
+    /** Loads what [sha] changed, once. */
+    fun loadCommit(sha: String) {
+        val history = _history.value
+        if (!canUpdate || sha in history.details || sha in history.loadingDetails) return
+        _history.update { it.copy(loadingDetails = it.loadingDetails + sha, failedDetails = it.failedDetails - sha) }
+        scope.launch {
+            val result = runCatching { onIo { github.details(sha) } }
+            result.exceptionOrNull()?.let { if (it is CancellationException) throw it }
+            _history.update { history ->
+                val details = result.getOrNull()
+                history.copy(
+                    details = if (details != null) history.details + (sha to details) else history.details,
+                    loadingDetails = history.loadingDetails - sha,
+                    failedDetails = result.exceptionOrNull()
+                        ?.let { history.failedDetails + (sha to (it as? Exception ?: Exception(it)).toFailure()) }
+                        ?: history.failedDetails,
+                )
+            }
+        }
     }
 
     /** The numbers are of everything that the run downloads. [kept] is what is there of that already. */
@@ -559,6 +646,10 @@ internal class LauncherModel(private val context: Context) {
     private companion object {
         const val TAG = "Veylcord"
         const val CHECK_INTERVAL = 15 * 60 * 1000L
+
+        /** How long the Git log is new enough without asking GitHub again, which allows 60 requests an hour. */
+        const val KEEP_HISTORY = 5 * 60 * 1000L
+        const val KEEP_REPOSITORY = 60 * 60 * 1000L
         const val SHOW_INTERVAL = 100L
         const val STALL = 3_000L
         const val RETRY_PAUSE = 1_500L
@@ -578,7 +669,9 @@ internal fun Exception.toFailure(): Failure {
     val details = all.flatMap { failure -> generateSequence(failure) { it.cause } }.map {
         if (it is ProblemException) it.message.orEmpty() else it.toString()
     }
-    return Failure(problem, withoutSecrets(details.filter(String::isNotBlank).distinct().joinToString("\n")))
+    val until = all.flatMap { failure -> generateSequence(failure) { it.cause } }.filterIsInstance<LimitException>()
+        .firstNotNullOfOrNull { it.until }
+    return Failure(problem, withoutSecrets(details.filter(String::isNotBlank).distinct().joinToString("\n")), until)
 }
 
 private fun Failure.describe() = "$problem, $details"

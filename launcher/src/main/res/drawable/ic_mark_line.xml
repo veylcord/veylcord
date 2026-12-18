@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The mark as an outline, next to the other icons. Its stroke is as thick as theirs. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+        android:width="24dp"
+        android:height="24dp"
+        android:viewportWidth="1080"
+        android:viewportHeight="1080">
+    <path
+            android:pathData="M175,236L289.5,272.5L418.5,236L493,272.5C492,467.3 497.7,626 511,830C210.3,664.7 177.6,365.3 175,236Z"
+            android:strokeWidth="72"
+            android:strokeColor="@color/text"
+            android:strokeLineJoin="round"/>
+    <path
+            android:pathData="M733.5,236H907C899.2,377.8 858.3,662.2 571,830C687.9,642.4 727.3,397.2 733.5,236Z"
+            android:strokeWidth="72"
+            android:strokeColor="@color/text"
+            android:strokeLineJoin="round"/>
+</vector>

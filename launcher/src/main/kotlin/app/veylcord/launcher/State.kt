@@ -94,9 +94,34 @@ internal data class Check(
 internal data class News(
     val isLoading: Boolean = false,
     val notes: Notes? = null,
-    /** Veylcord's latest changes, the newest first. */
-    val changes: List<Change> = emptyList(),
+    /** Veylcord's latest commits, the newest first. */
+    val changes: List<Commit> = emptyList(),
     val hasFailed: Boolean = false,
 )
 
-internal data class Failure(val problem: Problem, val details: String)
+internal data class Failure(
+    val problem: Problem,
+    val details: String,
+    /** When it can work again, for a limit that ends at a known time. */
+    val until: Instant? = null,
+)
+
+/** The Git log, as far as it's loaded. */
+internal data class History(
+    val commits: List<Commit> = emptyList(),
+    val overview: Overview = Overview(),
+    /** The page that comes next, or null after the first commit. */
+    val nextPage: Int? = 1,
+    /** The first page, also when the user asks again. */
+    val isLoading: Boolean = false,
+    val isLoadingMore: Boolean = false,
+    /** What went wrong with the last page. */
+    val failure: Failure? = null,
+    /** Whether that was a page after the first. */
+    val isMoreFailed: Boolean = false,
+    val details: Map<String, CommitDetails> = emptyMap(),
+    val loadingDetails: Set<String> = emptySet(),
+    val failedDetails: Map<String, Failure> = emptyMap(),
+    /** When GitHub sent the first page. */
+    val loadedAt: Instant? = null,
+)

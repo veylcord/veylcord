@@ -35,13 +35,19 @@
     <string name="updates_body">Sürümler ve sürüm notları</string>
 
     <!-- Versions -->
-    <string name="installed_version">Kurulu</string>
-    <string name="newest_version">En yeni</string>
+    <string name="versions">Sürümler</string>
     <string name="version_none">yok</string>
     <string name="version_unknown">Bilinmiyor</string>
-    <string name="version_description">%1$s: kurulu %2$s, en yeni %3$s</string>
-    <string name="version_newer_description">%1$s: kurulu %2$s, %3$s hazır</string>
+    <string name="version_description">%1$s: %2$s, %3$s</string>
     <string name="version_with_code">%1$s (%2$d)</string>
+    <string name="version_current">Güncel</string>
+    <string name="version_update">%1$s çıktı</string>
+    <string name="version_checking">Denetleniyor</string>
+    <string name="version_failed">Denetlenemedi</string>
+    <string name="version_unchecked">Henüz denetlenmedi</string>
+    <string name="version_offline">Bu derlemede güncelleme denetimi yok</string>
+    <string name="version_missing">Kurulu değil</string>
+    <string name="version_missing_newest">Kurulu değil, en yenisi %1$s</string>
 
     <!-- The search for updates -->
     <string name="check_running">Güncellemeler denetleniyor</string>
@@ -74,10 +80,70 @@
     <string name="notes_failed">Sürüm notları alınamadı. Yeniden denemek için güncellemeleri denetle.</string>
     <string name="notes_none">Henüz yok.</string>
     <string name="changes">Koddaki son değişiklikler</string>
-    <string name="change_details">%1$s, %2$s, %3$s</string>
     <string name="channel_stable">Kararlı</string>
     <string name="size_with_discord">%1$s ve Discord (yaklaşık 200 MB)</string>
     <string name="size_discord">Discord (yaklaşık 200 MB)</string>
+
+    <!-- The Git log -->
+    <string name="history">Git Kayıtları</string>
+    <string name="history_body">Veylcord\'un kodundaki her değişiklik</string>
+    <string name="history_intro">Veylcord\'un nasıl geliştiği, değişiklik değişiklik. En yeniler en üstte.</string>
+    <string name="history_latest">%1$s\u00A0· %2$s</string>
+    <string name="history_source">GitHub\'dan, %1$s</string>
+    <string name="history_branch">Dal</string>
+    <string name="history_tag">Son sürüm</string>
+    <string name="history_count">Commit</string>
+    <string name="history_today">Bugün</string>
+    <string name="history_yesterday">Dün</string>
+    <string name="history_newest">En son</string>
+    <string name="history_loading">Git kayıtları yükleniyor</string>
+    <string name="history_failed">Git kayıtları alınamadı</string>
+    <string name="history_more_failed">Sonraki commit\'ler alınamadı.</string>
+    <string name="history_limited_until">GitHub saat %1$s itibarıyla yeniden yanıt verir.</string>
+    <string name="history_empty">Henüz commit yok</string>
+    <string name="history_impossible">Bu derlemede Git kayıtları yok</string>
+    <string name="history_end">İlk commit bu.</string>
+    <string name="kind_feature">Özellik</string>
+    <string name="kind_fix">Hata düzeltmesi</string>
+    <string name="kind_improvement">İyileştirme</string>
+    <string name="kind_performance">Performans</string>
+    <string name="kind_refactor">Yeniden düzenleme</string>
+    <string name="kind_docs">Belgeler</string>
+    <string name="kind_maintenance">Bakım</string>
+    <string name="kind_merge">Birleştirme</string>
+    <string name="commit">Commit</string>
+    <string name="commit_author">Yazar</string>
+    <string name="commit_date">Tarih</string>
+    <string name="commit_parents">Üst commit\'ler</string>
+    <string name="commit_verified">İmza GitHub tarafından doğrulandı</string>
+    <string name="commit_loading">Değişiklikler yükleniyor</string>
+    <string name="commit_failed">Değişiklikler alınamadı.</string>
+    <plurals name="commit_files">
+        <item quantity="one">%1$d dosya değişti</item>
+        <item quantity="other">%1$d dosya değişti</item>
+    </plurals>
+    <plurals name="commit_more_files">
+        <item quantity="one">GitHub\'da %1$d dosya daha</item>
+        <item quantity="other">GitHub\'da %1$d dosya daha</item>
+    </plurals>
+    <string name="file_added">eklendi</string>
+    <string name="file_modified">değişti</string>
+    <string name="file_removed">silindi</string>
+    <string name="file_renamed">%1$s adından değiştirildi</string>
+    <string name="commit_description">%1$s. %2$s, %3$s</string>
+
+    <!-- Updates -->
+    <string name="release">Yayın</string>
+    <string name="fact_release">Sürüm</string>
+    <string name="how_title">Nasıl kurulur</string>
+    <string name="how_download">%1$s indirilir.</string>
+    <string name="how_verify">Her dosyanın imzası, kullanılmadan önce denetlenir.</string>
+    <string name="how_install">Android onay ister. Oturumun açık kalır.</string>
+    <string name="how_install_foreign">Android onay ister. Önce telefondaki uygulamanın kaldırılması gerekir, bu da oradaki oturumunu kapatır.</string>
+    <string name="how_install_launcher">Android onay ister ve launcher\'ı yeniler. Sonra onu yeniden aç.</string>
+    <string name="notes_open">Sürüm sayfası</string>
+    <string name="notes_open_body">GitHub\'daki tüm notlar ve dosyalar</string>
+    <string name="verification_line">İmza denetimi: %1$s</string>
 
     <!-- The parts of an installation, as a list -->
     <string name="stage_preparing">Hazırlık</string>
@@ -263,6 +329,10 @@
     <string name="action_check_servers">Sunucuları dene</string>
     <string name="action_show_log">Günlüğü göster</string>
     <string name="action_clear_log">Günlüğü sil</string>
+    <string name="action_copy_hash">Hash\'i kopyala</string>
+    <string name="action_open_github">GitHub\'da aç</string>
+    <string name="action_load_more">Daha fazlasını yükle</string>
+    <string name="action_refresh">Yenile</string>
 
     <!-- Questions -->
     <string name="reinstall_title">Yeniden yüklensin mi?</string>
@@ -316,5 +386,7 @@
     <string name="problem_remove_failed">Android eski Veylcord\'u kaldıramadı. Ayarlardan kaldırıp geri dön.</string>
     <string name="problem_update_unreachable">Güncelleme sunucusuna ulaşılamıyor. Bağlantını kontrol edip yeniden dene.</string>
     <string name="problem_update_invalid">Güncelleme denetimlerden geçmedi, bu yüzden launcher onu kullanmadı.</string>
+    <string name="problem_github_limited">GitHub bir ağdan saatte yalnızca belirli sayıda isteğe yanıt veriyor ve bu sınıra ulaşıldı. Daha sonra yeniden dene.</string>
+    <string name="problem_too_large">Bu, burada gösterilemeyecek kadar büyük. GitHub\'da aç.</string>
     <string name="problem_unexpected">Beklenmeyen bir şey oldu.</string>
 </resources>

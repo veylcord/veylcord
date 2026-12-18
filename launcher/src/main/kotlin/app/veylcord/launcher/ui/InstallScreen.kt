@@ -12,6 +12,7 @@ import app.veylcord.launcher.Run
 import app.veylcord.launcher.Run.Status
 import app.veylcord.launcher.Stage
 import app.veylcord.launcher.State
+import app.veylcord.launcher.Verification
 
 /** One installation, from the first byte to Android's answer. */
 internal class InstallScreen(private val root: View, private val actions: Actions, showDetails: Boolean) {
@@ -37,6 +38,8 @@ internal class InstallScreen(private val root: View, private val actions: Action
     private val received: TextView = root.findViewById(R.id.received)
     private val speed: TextView = root.findViewById(R.id.speed)
     private val remaining: TextView = root.findViewById(R.id.remaining)
+    private val file: TextView = root.findViewById(R.id.file)
+    private val verification: StatusView = root.findViewById(R.id.verification)
     private val stages: StageList = root.findViewById(R.id.stages)
     private val main: Button = root.findViewById(R.id.main)
     private val second: Button = root.findViewById(R.id.second)
@@ -46,6 +49,10 @@ internal class InstallScreen(private val root: View, private val actions: Action
         root.findViewById<ExpandRow>(R.id.expand)
             .control(root.findViewById(R.id.facts), showDetails, actions::rememberDetails)
         fact(R.id.fact_error).paint(R.color.bad)
+        root.findViewById<TextView>(R.id.received_label).startIcon(R.drawable.ic_download, size = LABEL_ICON)
+        root.findViewById<TextView>(R.id.speed_label).startIcon(R.drawable.ic_speed, size = LABEL_ICON)
+        root.findViewById<TextView>(R.id.remaining_label).startIcon(R.drawable.ic_timer, size = LABEL_ICON)
+        file.startIcon(R.drawable.ic_file)
         if (context.room < NARROW) stackNumbers()
     }
 
@@ -73,6 +80,7 @@ internal class InstallScreen(private val root: View, private val actions: Action
         stages.show(run)
         showTexts(run, state)
         showNumbers(run)
+        showFile(run)
         showFacts(run, directory)
         showButtons(run, state)
     }
@@ -114,6 +122,31 @@ internal class InstallScreen(private val root: View, private val actions: Action
         received.show(transfer.total?.let { context.size(transfer.bytes, it) } ?: context.size(transfer.bytes))
         speed.show(transfer.speed?.let(context::speed) ?: NOTHING)
         remaining.show(transfer.remainingSeconds?.let(context::duration) ?: NOTHING)
+    }
+
+    /** Which file it's at, and whether it passed the signature check, while that's what matters. */
+    private fun showFile(run: Run) {
+        val transfer = run.transfer
+        // While it verifies, the summary names the file.
+        val isAtFile = run.isRunning && transfer != null && run.stage == Stage.DOWNLOADING
+        file.show(transfer?.takeIf { isAtFile }?.run { if (count > 1) context.getString(R.string.file_of, file, number, count) else file })
+        val check = run.verification
+        val isShown = run.kind == Run.Kind.DOWNLOAD &&
+            (check != Verification.PENDING || run.isRunning && run.stage == Stage.DOWNLOADING)
+        verification.isVisible = isShown
+        if (!isShown) return
+        val (tone, icon) = when (check) {
+            Verification.PENDING -> Tone.QUIET to R.drawable.ic_shield
+            Verification.RUNNING -> Tone.ACCENT to R.drawable.ic_shield
+            Verification.PASSED -> Tone.GOOD to R.drawable.ic_verified
+            Verification.REFUSED -> Tone.BAD to R.drawable.ic_error
+        }
+        verification.show(
+            context.getString(R.string.verification_line, context.getString(check.text)),
+            tone,
+            isWorking = check == Verification.RUNNING,
+            icon = icon,
+        )
     }
 
     private fun showFacts(run: Run, directory: String) {
@@ -179,6 +212,7 @@ internal class InstallScreen(private val root: View, private val actions: Action
     private companion object {
         const val NOTHING = "–"
         const val LONGEST = 160
+        const val LABEL_ICON = 14
 
         /** Below this width in dp, the numbers don't fit next to each other. */
         const val NARROW = 350

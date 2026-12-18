@@ -1,11 +1,12 @@
 package app.veylcord.launcher.ui
 
+import android.view.Gravity
 import android.view.View
 import android.view.ViewGroup
 import android.widget.Button
 import android.widget.LinearLayout
 import android.widget.TextView
-import app.veylcord.launcher.Change
+import app.veylcord.launcher.Commit
 import app.veylcord.launcher.News
 import app.veylcord.launcher.Notes
 import app.veylcord.launcher.R
@@ -13,7 +14,7 @@ import app.veylcord.launcher.Situation
 import app.veylcord.launcher.State
 import app.veylcord.launcher.Update
 
-/** What there is to update, and what is new in it. */
+/** What there is to update, how it's installed, and what is new in it. */
 internal class UpdatesScreen(root: View, private val actions: Actions, private val canUpdate: Boolean) {
     interface Actions {
         fun leave()
@@ -21,7 +22,9 @@ internal class UpdatesScreen(root: View, private val actions: Actions, private v
         fun update()
         fun updateLauncher()
         fun openRun()
-        fun openChange(url: String)
+        fun openCommit(sha: String)
+        fun openHistory()
+        fun openRelease(url: String)
     }
 
     private val context = root.context
@@ -29,21 +32,29 @@ internal class UpdatesScreen(root: View, private val actions: Actions, private v
     private val summary: TextView = root.findViewById(R.id.summary)
     private val progress: ProgressLine = root.findViewById(R.id.progress)
     private val status: StatusView = root.findViewById(R.id.status)
+    private val versionsTitle: View = root.findViewById(R.id.versions_title)
     private val versions: VersionTable = root.findViewById(R.id.versions)
+    private val releaseTitle: View = root.findViewById(R.id.release_title)
+    private val release: FactView = root.findViewById(R.id.fact_release)
     private val channel: FactView = root.findViewById(R.id.fact_channel)
     private val size: FactView = root.findViewById(R.id.fact_size)
     private val released: FactView = root.findViewById(R.id.fact_released)
+    private val howTitle: View = root.findViewById(R.id.how_title)
+    private val how: LinearLayout = root.findViewById(R.id.how)
     private val notesTitle: TextView = root.findViewById(R.id.notes_title)
     private val notesNote: TextView = root.findViewById(R.id.notes_note)
     private val notes: LinearLayout = root.findViewById(R.id.notes)
+    private val notesOpen: RowView = root.findViewById(R.id.notes_open)
     private val changesTitle: View = root.findViewById(R.id.changes_title)
     private val changes: LinearLayout = root.findViewById(R.id.changes)
+    private val history: RowView = root.findViewById(R.id.history)
     private val dock: View = root.findViewById(R.id.dock)
     private val main: Button = root.findViewById(R.id.main)
     private val second: Button = root.findViewById(R.id.second)
 
     private var shownNotes: Notes? = null
-    private var shownChanges = emptyList<Change>()
+    private var shownChanges = emptyList<Commit>()
+    private var shownSteps = emptyList<Pair<Int, String>>()
 
     init {
         TopBar(root, actions::leave)
@@ -52,14 +63,21 @@ internal class UpdatesScreen(root: View, private val actions: Actions, private v
         second.setOnClickListener { actions.check() }
         dock.isVisible = canUpdate
         channel.show(context.getString(R.string.channel_stable).takeIf { canUpdate })
+        history.isVisible = canUpdate
+        history.setOnClickListener { actions.openHistory() }
     }
 
     fun show(state: State) {
         showHero(state)
+        versionsTitle.isVisible = state.target != null
         versions.isVisible = state.target != null
-        versions.show(versionsOf(context, state))
+        versions.show(versionsOf(context, state, canUpdate))
+        val notes = state.news.notes
+        release.show(notes?.run { tag ?: name })
         size.show(sizeOf(state))
-        released.show(state.news.notes?.publishedAt?.let(context::date))
+        released.show(notes?.publishedAt?.let(context::date))
+        releaseTitle.isVisible = listOf(release, channel, size, released).any { it.isVisible }
+        showSteps(state)
         showNotes(state.news)
         showChanges(state.news.changes)
         showButtons(state)
@@ -76,7 +94,7 @@ internal class UpdatesScreen(root: View, private val actions: Actions, private v
 
             hasUpdate(state) -> R.string.home_outdated to outdatedText(context, state)
             check.isRunning -> R.string.updates_checking to null
-            check.failure != null -> R.string.check_failed to context.getString(check.failure.problem.message)
+            check.failure != null -> R.string.check_failed to context.failureText(check.failure)
             check.hasRelease == false -> R.string.updates_none to context.getString(R.string.updates_none_body)
 
             // What an earlier check found isn't kept, as it's soon out of date.
@@ -108,6 +126,48 @@ internal class UpdatesScreen(root: View, private val actions: Actions, private v
         }
     }
 
+    /** The steps of the update that there is, as the launcher does them. */
+    private fun showSteps(state: State) {
+        val update = state.update
+        val steps = when {
+            update is Update.Launcher -> listOf(
+                R.drawable.ic_download to context.getString(R.string.how_download, context.size(update.size)),
+                R.drawable.ic_verified to context.getString(R.string.how_verify),
+                R.drawable.ic_phone to context.getString(R.string.how_install_launcher),
+            )
+
+            hasUpdate(state) -> listOfNotNull(
+                sizeOf(state)?.let { R.drawable.ic_download to context.getString(R.string.how_download, it) },
+                R.drawable.ic_verified to context.getString(R.string.how_verify),
+                R.drawable.ic_phone to context.getString(
+                    if (state.installed?.ours == false) R.string.how_install_foreign else R.string.how_install,
+                ),
+            )
+
+            else -> emptyList()
+        }
+        howTitle.isVisible = steps.isNotEmpty()
+        how.isVisible = steps.isNotEmpty()
+        if (steps == shownSteps) return
+        shownSteps = steps
+        how.removeAllViews()
+        steps.forEachIndexed { index, (icon, text) ->
+            val row = LinearLayout(context)
+            row.gravity = Gravity.CENTER_VERTICAL
+            row.minimumHeight = row.dp(STEP)
+            val node = TimelineNode(context)
+            node.hasAbove = index > 0
+            node.hasBelow = index < steps.lastIndex
+            node.show(TimelineNode.Look(icon, R.color.text_dim, fill = R.color.graphite, ring = null))
+            row.addView(node, LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.MATCH_PARENT))
+            val label = textView(context, R.style.Text_Body)
+            label.text = text
+            label.setPadding(0, row.dp(6), 0, row.dp(6))
+            row.addView(label, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f).apply { marginStart = row.dp(14) })
+            how.addView(row, fullWidth())
+        }
+    }
+
     private fun showNotes(news: News) {
         val release = news.notes
         notesTitle.show(
@@ -124,41 +184,47 @@ internal class UpdatesScreen(root: View, private val actions: Actions, private v
                 else -> context.getString(R.string.notes_none)
             },
         )
+        notesOpen.isVisible = release != null
         if (release == shownNotes) return
         shownNotes = release
+        notesOpen.setOnClickListener { release?.let { actions.openRelease(it.url) } }
         notes.removeAllViews()
-        for (group in release?.groups.orEmpty()) {
-            context.titleOf(group)?.let { notes.addView(titleView(it, group.kind), fullWidth(top = 16)) }
-            for (entry in group.entries) notes.addView(entryView(entry), fullWidth(top = 8))
+        release?.groups.orEmpty().forEachIndexed { index, group ->
+            context.titleOf(group)?.let { notes.addView(titleView(it, group.kind), fullWidth(top = if (index == 0) 8 else 20)) }
+            for (entry in group.entries) notes.addView(entryView(entry), fullWidth(top = 6))
         }
     }
 
     private fun titleView(title: String, kind: Notes.Kind) = textView(context, R.style.Text_Row).apply {
         text = title
-        if (kind == Notes.Kind.SECURITY) setTextColor(context.getColor(R.color.warning))
+        val isSecurity = kind == Notes.Kind.SECURITY
+        if (isSecurity) setTextColor(context.getColor(R.color.warning))
+        startIcon(kind.icon, if (isSecurity) R.color.warning else R.color.text_dim, size = ICON)
+        compoundDrawablePadding = dp(ICON_GAP)
     }
 
+    /** In line with the title, after its icon. */
     private fun entryView(entry: String) = LinearLayout(context).apply {
         val dash = textView(context, R.style.Text_Body)
         dash.text = "–"
         dash.importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
-        addView(dash, LinearLayout.LayoutParams(dp(18), ViewGroup.LayoutParams.WRAP_CONTENT))
+        addView(dash, LinearLayout.LayoutParams(dp(ICON + ICON_GAP), ViewGroup.LayoutParams.WRAP_CONTENT))
         val text = textView(context, R.style.Text_Body)
         text.text = entry
         addView(text, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
     }
 
-    private fun showChanges(list: List<Change>) {
-        changesTitle.isVisible = list.isNotEmpty()
-        if (list == shownChanges) return
-        shownChanges = list
+    /** The latest few commits. The whole log has a screen of its own. */
+    private fun showChanges(list: List<Commit>) {
+        val latest = list.take(PREVIEW)
+        changesTitle.isVisible = latest.isNotEmpty()
+        if (latest == shownChanges) return
+        shownChanges = latest
         changes.removeAllViews()
-        for (change in list) {
-            val row = RowView(context, null)
-            row.title = change.title
-            row.markExternal()
-            row.show(context.getString(R.string.change_details, context.date(change.time), change.author, change.id))
-            row.setOnClickListener { actions.openChange(change.url) }
+        latest.forEachIndexed { index, commit ->
+            val row = CommitHeader(context, canOpen = false)
+            row.show(commit, isLatest = index == 0, hasAbove = index > 0, hasBelow = index < latest.lastIndex)
+            row.setOnClickListener { actions.openCommit(commit.sha) }
             changes.addView(row, fullWidth())
         }
     }
@@ -186,5 +252,19 @@ internal class UpdatesScreen(root: View, private val actions: Actions, private v
     private companion object {
         /** The headlines that don't say when the last look was. */
         val WITH_STATUS = setOf(R.string.updates_current, R.string.home_not_installed)
+        const val PREVIEW = 3
+        const val STEP = 44
+        const val ICON = 18
+        const val ICON_GAP = 10
     }
 }
+
+/** What each group of the notes is about. */
+internal val Notes.Kind.icon: Int
+    get() = when (this) {
+        Notes.Kind.FEATURES -> R.drawable.ic_sparkle
+        Notes.Kind.IMPROVEMENTS -> R.drawable.ic_trending_up
+        Notes.Kind.FIXES -> R.drawable.ic_bug
+        Notes.Kind.SECURITY -> R.drawable.ic_shield
+        Notes.Kind.OTHER -> R.drawable.ic_list
+    }

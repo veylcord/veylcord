@@ -38,13 +38,19 @@
     <string name="updates_body">Versions and release notes</string>
 
     <!-- Versions -->
-    <string name="installed_version">Installed</string>
-    <string name="newest_version">Newest</string>
+    <string name="versions">Versions</string>
     <string name="version_none">none</string>
     <string name="version_unknown">Unknown</string>
-    <string name="version_description">%1$s: installed %2$s, newest %3$s</string>
-    <string name="version_newer_description">%1$s: installed %2$s, %3$s is available</string>
+    <string name="version_description">%1$s: %2$s, %3$s</string>
     <string name="version_with_code">%1$s (%2$d)</string>
+    <string name="version_current">Up to date</string>
+    <string name="version_update">%1$s is available</string>
+    <string name="version_checking">Checking</string>
+    <string name="version_failed">Couldn\'t check</string>
+    <string name="version_unchecked">Not checked yet</string>
+    <string name="version_offline">No update checks in this build</string>
+    <string name="version_missing">Not installed</string>
+    <string name="version_missing_newest">Not installed, the newest is %1$s</string>
 
     <!-- The search for updates -->
     <string name="check_running">Looking for updates</string>
@@ -77,10 +83,70 @@
     <string name="notes_failed">The release notes couldn\'t be loaded. Look for updates to try again.</string>
     <string name="notes_none">There are none yet.</string>
     <string name="changes">Latest changes to the code</string>
-    <string name="change_details">%1$s, %2$s, %3$s</string>
     <string name="channel_stable">Stable</string>
     <string name="size_with_discord">%1$s and Discord (about 200 MB)</string>
     <string name="size_discord">Discord (about 200 MB)</string>
+
+    <!-- The Git log -->
+    <string name="history">Git Logs</string>
+    <string name="history_body">Every change to Veylcord\'s code</string>
+    <string name="history_intro">How Veylcord is made, change by change. The newest come first.</string>
+    <string name="history_latest">%1$s\u00A0· %2$s</string>
+    <string name="history_source">From GitHub, %1$s</string>
+    <string name="history_branch">Branch</string>
+    <string name="history_tag">Latest release</string>
+    <string name="history_count">Commits</string>
+    <string name="history_today">Today</string>
+    <string name="history_yesterday">Yesterday</string>
+    <string name="history_newest">Latest</string>
+    <string name="history_loading">Loading the Git log</string>
+    <string name="history_failed">The Git log couldn\'t be loaded</string>
+    <string name="history_more_failed">The next commits couldn\'t be loaded.</string>
+    <string name="history_limited_until">GitHub answers again at %1$s.</string>
+    <string name="history_empty">There are no commits yet</string>
+    <string name="history_impossible">No Git log in this build</string>
+    <string name="history_end">That\'s the first commit.</string>
+    <string name="kind_feature">Feature</string>
+    <string name="kind_fix">Bug fix</string>
+    <string name="kind_improvement">Improvement</string>
+    <string name="kind_performance">Performance</string>
+    <string name="kind_refactor">Refactoring</string>
+    <string name="kind_docs">Documentation</string>
+    <string name="kind_maintenance">Maintenance</string>
+    <string name="kind_merge">Merge</string>
+    <string name="commit">Commit</string>
+    <string name="commit_author">Author</string>
+    <string name="commit_date">Date</string>
+    <string name="commit_parents">Parents</string>
+    <string name="commit_verified">Signature verified by GitHub</string>
+    <string name="commit_loading">Loading the changes</string>
+    <string name="commit_failed">The changes couldn\'t be loaded.</string>
+    <plurals name="commit_files">
+        <item quantity="one">%1$d file changed</item>
+        <item quantity="other">%1$d files changed</item>
+    </plurals>
+    <plurals name="commit_more_files">
+        <item quantity="one">%1$d more file on GitHub</item>
+        <item quantity="other">%1$d more files on GitHub</item>
+    </plurals>
+    <string name="file_added">added</string>
+    <string name="file_modified">changed</string>
+    <string name="file_removed">deleted</string>
+    <string name="file_renamed">renamed from %1$s</string>
+    <string name="commit_description">%1$s. %2$s, %3$s</string>
+
+    <!-- Updates -->
+    <string name="release">Release</string>
+    <string name="fact_release">Version</string>
+    <string name="how_title">How it\'s installed</string>
+    <string name="how_download">Downloads %1$s.</string>
+    <string name="how_verify">Checks the signature of every file before it uses it.</string>
+    <string name="how_install">Android asks you to confirm. You stay signed in.</string>
+    <string name="how_install_foreign">Android asks you to confirm. The app on this phone has to be removed first, which signs you out of it.</string>
+    <string name="how_install_launcher">Android asks you to confirm, and replaces the launcher. Open it again after that.</string>
+    <string name="notes_open">Release page</string>
+    <string name="notes_open_body">All notes and files on GitHub</string>
+    <string name="verification_line">Signature check: %1$s</string>
 
     <!-- The parts of an installation, as a list -->
     <string name="stage_preparing">Preparing</string>
@@ -266,6 +332,10 @@
     <string name="action_check_servers">Check the servers</string>
     <string name="action_show_log">Show the log</string>
     <string name="action_clear_log">Delete the log</string>
+    <string name="action_copy_hash">Copy hash</string>
+    <string name="action_open_github">Open on GitHub</string>
+    <string name="action_load_more">Load more</string>
+    <string name="action_refresh">Refresh</string>
 
     <!-- Questions -->
     <string name="reinstall_title">Install it again?</string>
@@ -319,5 +389,7 @@
     <string name="problem_remove_failed">Android couldn\'t remove the old Veylcord. Remove it in the settings, then come back.</string>
     <string name="problem_update_unreachable">The update server can\'t be reached. Check your connection, then try again.</string>
     <string name="problem_update_invalid">The update didn\'t pass the checks, so the launcher didn\'t use it.</string>
+    <string name="problem_github_limited">GitHub answers only so many requests from one network each hour, and that many have been made. Try again later.</string>
+    <string name="problem_too_large">This is too large to show here. Open it on GitHub.</string>
     <string name="problem_unexpected">Something unexpected happened.</string>
 </resources>

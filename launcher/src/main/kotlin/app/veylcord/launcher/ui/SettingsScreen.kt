@@ -27,6 +27,7 @@ internal class SettingsScreen(
         fun clearDownloads()
         fun chooseFiles()
         fun openDiagnostics()
+        fun openHistory()
         fun openSupport()
         fun openSource()
         fun openLicenses()
@@ -54,6 +55,8 @@ internal class SettingsScreen(
         clear.setOnClickListener { actions.clearDownloads() }
         files.setOnClickListener { actions.chooseFiles() }
         row(R.id.diagnostics).setOnClickListener { actions.openDiagnostics() }
+        row(R.id.history).setOnClickListener { actions.openHistory() }
+        row(R.id.history).isVisible = BuildConfig.REPOSITORY.isNotEmpty()
         row(R.id.support).setOnClickListener { actions.openSupport() }
         row(R.id.source).setOnClickListener { actions.openSource() }
         row(R.id.source).isVisible = BuildConfig.REPOSITORY.isNotEmpty()

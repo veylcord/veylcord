@@ -80,6 +80,16 @@
         <item name="android:lineHeight">20sp</item>
     </style>
 
+    <!-- The name of a group: quiet, as the group itself matters -->
+    <style name="Text.Group">
+        <item name="android:fontFamily">@font/montserrat</item>
+        <item name="android:textFontWeight">600</item>
+        <item name="android:textColor">@color/text_dim</item>
+        <item name="android:textSize">13sp</item>
+        <item name="android:lineHeight">18sp</item>
+        <item name="android:letterSpacing">0.02</item>
+    </style>
+
     <style name="Text.Row">
         <item name="android:textSize">16sp</item>
         <item name="android:lineHeight">22sp</item>
@@ -115,6 +125,14 @@
         <item name="android:textSize">@dimen/amount</item>
         <item name="android:lineHeight">@dimen/amount_line</item>
         <item name="android:letterSpacing">-0.03</item>
+    </style>
+
+    <!-- Hashes and file names, which are read character by character -->
+    <style name="Text.Code">
+        <item name="android:textColor">@color/text_dim</item>
+        <item name="android:fontFamily">monospace</item>
+        <item name="android:textSize">12sp</item>
+        <item name="android:lineHeight">18sp</item>
     </style>
 
     <style name="Text.Log">
@@ -209,12 +227,17 @@
         <item name="android:paddingEnd">@dimen/page</item>
     </style>
 
-    <style name="Page.Section" parent="Text.Section">
+    <style name="Page.Section" parent="Text.Group">
         <item name="android:layout_marginTop">@dimen/group</item>
         <item name="android:layout_marginBottom">4dp</item>
         <item name="android:paddingStart">@dimen/page</item>
         <item name="android:paddingEnd">@dimen/page</item>
         <item name="android:accessibilityHeading">true</item>
+    </style>
+
+    <!-- In line with the texts of rows that have an icon -->
+    <style name="Page.Section.Keyline">
+        <item name="android:layout_marginStart">@dimen/keyline</item>
     </style>
 
     <style name="Page.Body" parent="Text.Body">

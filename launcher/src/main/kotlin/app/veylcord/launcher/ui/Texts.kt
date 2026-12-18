@@ -52,6 +52,8 @@ internal fun Context.size(bytes: Long, total: Long): String {
     return getString(R.string.received_of, start, size(total))
 }
 
+internal fun Context.number(value: Int): String = NumberFormat.getIntegerInstance(locale).format(value)
+
 internal fun Context.speed(bytesPerSecond: Long): String = getString(R.string.per_second, size(bytesPerSecond))
 
 internal fun Context.percent(fraction: Float): String =
@@ -77,6 +79,10 @@ internal fun Context.dateTime(time: Instant): String =
 
 internal fun Context.clock(time: Instant): String =
     format(time, DateTimeFormatter.ofLocalizedTime(FormatStyle.MEDIUM))
+
+/** A time of day to the minute. */
+internal fun Context.time(time: Instant): String =
+    format(time, DateTimeFormatter.ofLocalizedTime(FormatStyle.SHORT))
 
 private fun Context.format(time: Instant, formatter: DateTimeFormatter): String =
     formatter.withLocale(locale).format(time.atZone(ZoneId.systemDefault()))

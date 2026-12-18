@@ -94,10 +94,51 @@ internal class UpdatesActivity : AppActivity(), UpdatesScreen.Actions {
 
     override fun openRun() = open(InstallActivity::class.java)
 
-    override fun openChange(url: String) = open(url)
+    override fun openCommit(sha: String) =
+        startActivity(Intent(this, HistoryActivity::class.java).putExtra(HistoryActivity.EXTRA_COMMIT, sha))
+
+    override fun openHistory() = open(HistoryActivity::class.java)
+
+    override fun openRelease(url: String) = open(url)
 
     companion object {
         const val EXTRA_CHECK = "app.veylcord.launcher.CHECK"
+    }
+}
+
+internal class HistoryActivity : ScreenActivity(), HistoryScreen.Actions {
+    private lateinit var screen: HistoryScreen
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        setContentView(R.layout.screen_history)
+        val open = savedInstanceState?.getStringArrayList(STATE_OPEN).orEmpty()
+        val focus = intent.getStringExtra(EXTRA_COMMIT).takeIf { savedInstanceState == null }
+        screen = HistoryScreen(findViewById(R.id.root), this, model.canUpdate, BuildConfig.REPOSITORY, open, focus)
+        scope.launch { model.history.collect(screen::show) }
+        model.loadHistory()
+    }
+
+    override fun onSaveInstanceState(outState: Bundle) {
+        super.onSaveInstanceState(outState)
+        outState.putStringArrayList(STATE_OPEN, ArrayList(screen.openCommits))
+    }
+
+    override fun leave() = finish()
+
+    override fun refresh() = model.loadHistory(refresh = true)
+
+    override fun loadMore() = model.loadMoreHistory()
+
+    override fun loadCommit(sha: String) = model.loadCommit(sha)
+
+    override fun copyHash(sha: String) = copy(getString(R.string.commit), sha)
+
+    override fun openLink(url: String) = open(url)
+
+    companion object {
+        const val EXTRA_COMMIT = "app.veylcord.launcher.COMMIT"
+        private const val STATE_OPEN = "open"
     }
 }
 
@@ -200,6 +241,8 @@ internal class SettingsActivity : AppActivity(), SettingsScreen.Actions {
     )
 
     override fun openUpdates() = open(UpdatesActivity::class.java)
+
+    override fun openHistory() = open(HistoryActivity::class.java)
 
     override fun chooseTries() {
         val sheet = Sheet(this, R.string.setting_tries, getString(R.string.setting_tries_body))

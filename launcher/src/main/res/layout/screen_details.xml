@@ -201,12 +201,14 @@
                     android:id="@+id/open_app"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
+                    app:icon="@drawable/ic_play"
                     app:title="@string/action_open_app"/>
 
             <app.veylcord.launcher.ui.RowView
                     android:id="@+id/app_settings"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
+                    app:icon="@drawable/ic_settings"
                     app:body="@string/app_settings_body"
                     app:title="@string/action_app_settings"
                     app:trailing="external"/>
@@ -215,6 +217,7 @@
                     android:id="@+id/copy"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
+                    app:icon="@drawable/ic_copy"
                     app:body="@string/copy_all_body"
                     app:title="@string/action_copy_all"/>
 
@@ -222,6 +225,7 @@
                     android:id="@+id/remove"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
+                    app:icon="@drawable/ic_trash"
                     app:title="@string/action_remove_app"/>
         </app.veylcord.launcher.ui.Column>
     </ScrollView>

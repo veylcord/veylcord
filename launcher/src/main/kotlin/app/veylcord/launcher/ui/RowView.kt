@@ -15,10 +15,14 @@ import android.widget.Switch
 import android.widget.TextView
 import app.veylcord.launcher.R
 
-/** Something to press, from edge to edge: a title, what it means, and at the end what kind of thing it is. */
+/**
+ * Something to press, from edge to edge: an icon for what it's about, a title, what it means, and at the end what kind
+ * of thing it is.
+ */
 internal class RowView(context: Context, attributes: AttributeSet?) : LinearLayout(context, attributes) {
     private val titleView = textView(context, R.style.Text_Row)
     private val body = textView(context, R.style.Text_Meta)
+    private val leading = iconView(context, 0)
     private var toggle: SwitchView? = null
 
     init {
@@ -28,6 +32,9 @@ internal class RowView(context: Context, attributes: AttributeSet?) : LinearLayo
         setPaddingRelative(page, dp(12), page, dp(12))
         setBackgroundResource(R.drawable.press)
 
+        leading.isVisible = false
+        addView(leading, LayoutParams(dp(ICON), dp(ICON)).apply { marginEnd = dp(GAP) })
+
         val texts = LinearLayout(context).apply { orientation = VERTICAL }
         texts.addView(titleView)
         texts.addView(body, LayoutParams(LayoutParams.WRAP_CONTENT, LayoutParams.WRAP_CONTENT).apply { topMargin = dp(2) })
@@ -36,6 +43,7 @@ internal class RowView(context: Context, attributes: AttributeSet?) : LinearLayo
         val values = context.obtainStyledAttributes(attributes, R.styleable.RowView)
         titleView.text = values.getString(R.styleable.RowView_title)
         body.show(values.getString(R.styleable.RowView_body))
+        values.getResourceId(R.styleable.RowView_icon, 0).takeIf { it != 0 }?.let(::setIcon)
         when (values.getInt(R.styleable.RowView_trailing, NONE)) {
             NEXT -> addIcon(R.drawable.ic_next, inset = 7)
             EXTERNAL -> markExternal()
@@ -70,7 +78,16 @@ internal class RowView(context: Context, attributes: AttributeSet?) : LinearLayo
 
     fun show(body: CharSequence?) = this.body.show(body)
 
-    fun paint(color: Int) = titleView.setTextColor(context.getColor(color))
+    fun setIcon(icon: Int) {
+        leading.setImageResource(icon)
+        leading.isVisible = true
+    }
+
+    /** For rows that do something that can't be undone. */
+    fun paint(color: Int) {
+        titleView.setTextColor(context.getColor(color))
+        leading.setColorFilter(context.getColor(color))
+    }
 
     /** Only for rows that turn something on and off. */
     var isOn: Boolean
@@ -99,6 +116,10 @@ internal class RowView(context: Context, attributes: AttributeSet?) : LinearLayo
         const val EXTERNAL = 2
         const val TOGGLE = 3
         const val DISABLED = 0.38f
+        const val ICON = 20
+
+        /** Puts the texts on [R.dimen.keyline]. */
+        const val GAP = 16
     }
 }
 

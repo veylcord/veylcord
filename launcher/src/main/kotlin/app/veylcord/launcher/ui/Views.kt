@@ -3,7 +3,9 @@ package app.veylcord.launcher.ui
 import android.content.Context
 import android.util.TypedValue
 import android.view.View
+import android.widget.ImageView
 import android.widget.TextView
+import app.veylcord.launcher.R
 
 // Small helpers for all screens.
 
@@ -37,3 +39,19 @@ internal fun TextView.change(value: CharSequence) {
 
 /** A text in one of the styles from res/values/styles.xml. */
 internal fun textView(context: Context, style: Int) = TextView(context, null, 0, style)
+
+/** One of the icons in res/drawable, in [color] and [size] dp. */
+internal fun iconView(context: Context, icon: Int, color: Int = R.color.text_dim) = ImageView(context).apply {
+    setImageResource(icon)
+    setColorFilter(context.getColor(color))
+    importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
+}
+
+/** Puts [icon] at the start of the text, in its color, or takes it away. */
+internal fun TextView.startIcon(icon: Int?, color: Int = R.color.text_faint, size: Int = 16) {
+    val drawable = icon?.let { context.getDrawable(it)!!.mutate() }
+    drawable?.setTint(context.getColor(color))
+    drawable?.setBounds(0, 0, dp(size), dp(size))
+    compoundDrawablePadding = dp(6)
+    setCompoundDrawablesRelative(drawable, null, null, null)
+}

@@ -22,9 +22,10 @@ The finished files stay on disk until they are installed. If the user cancels, o
 
 | Screen | What it's for |
 | --- | --- |
-| Home (`HomeScreen.kt`) | What is installed, what is the newest, and one button for what to do about it: install, continue, update, or reinstall |
-| Installation (`InstallScreen.kt`) | The seven stages of an installation, with the amount, the speed, the time that is left, and the technical details |
-| Updates (`UpdatesScreen.kt`) | Versions, size and date of the update, the notes of the release, and the latest commits |
+| Home (`HomeScreen.kt`) | What is installed, what is the newest, and one button for what to do about it: install, continue, update, or reinstall. A table has the versions of Veylcord, Discord and the launcher, each with its own status |
+| Installation (`InstallScreen.kt`) | The seven stages of an installation, with the amount, the speed, the time that is left, the file, the signature check, and the technical details |
+| Updates (`UpdatesScreen.kt`) | The versions, the release with its tag, channel, date and size, how the update gets installed, the notes of the release by kind, and the latest three commits |
+| Git Logs (`HistoryScreen.kt`) | Every commit of the repository, newest first, by day. A commit opens to show its whole message, hash, author, date, parents, and the files it changed |
 | App details (`DetailsScreen.kt`) | What Android knows about the installed app. A touch copies a line |
 | Settings (`SettingsScreen.kt`) | Language, black background, update checks, notifications, downloads, and the user's own Discord files |
 | Diagnostics (`DiagnosticsScreen.kt`) | The phone, whether the servers can be reached, and a log |
@@ -33,7 +34,7 @@ The classes in `ui` only show a `State`, and tell an `Actions` interface what th
 
 Veylcord's mark shows the progress. It has four blades, for the download, the check, the modding, and Android's part. Each fills up with the real progress of its own part (`Run.kt`). Where nobody knows the progress, such as while Android asks the user, the blade pulsates, and there is no number. Nothing is shown as done before it is, and "Installed" only comes after Android's answer.
 
-The colors are in `res/values/colors.xml`, and the texts' styles in `res/values/styles.xml`. Lavender is only for what the user can do next, and for what is new or in progress. The mark's own colors are only in the mark. Titles and numbers are in Montserrat, like the banner. The files in `res/font` only have the characters of European languages.
+The colors are in `res/values/colors.xml`, and the texts' styles in `res/values/styles.xml`. The icons are `res/drawable/ic_*.xml`: vector outlines on a 24 unit grid, all with lines 1.6 units wide and round ends, colored in code. They are only where they make something quicker to find, not next to every text. Green, orange and red are only for real states, such as "Up to date" or a failed check. Lavender is only for what the user can do next, and for what is new or in progress. The mark's own colors are only in the mark. Titles and numbers are in Montserrat, like the banner. The files in `res/font` only have the characters of European languages.
 
 ### What stays on the phone
 
@@ -155,6 +156,14 @@ The release workflow needs the same as secrets: `KEYSTORE` and `PATCHES_SIGNING_
 
 For a new launcher version, raise `versionCode` and `versionName` in `launcher/build.gradle.kts` by hand. The release workflow only raises Veylcord's own.
 
+### Git Logs
+
+Builds with `veylcord.repository` read the repository's commits from GitHub's API, without an account or a token: 30 at a time, and the next 30 when the user scrolls near the end. The figures at the top are the default branch, the tag of the latest release, and the number of commits, which comes from the `Link` header of a list with one commit per page. A commit's files and lines are only asked for when the user opens it.
+
+GitHub answers only 60 requests an hour from one address without an account, and requests that it answers with "not modified" count too. So `GitHub.kt` keeps the answers while the launcher runs: the commits for 5 minutes, the branch for an hour, and a commit's files for good, as they never change. After that, it asks again with the answer's `ETag`. When the limit is reached, the screens say until what time, from `X-RateLimit-Reset`. Answers are refused above 1 MB, or 8 MB for the files of a commit.
+
+The kind of a commit, and its icon, only come from what its message says: a prefix like `fix:` or `feat(themes):`, a first word like "Fix" or "Refactor", or more than one parent for a merge. Other commits get a plain icon, and no kind.
+
 ## Tests
 
 The unit tests run the real engine with our real patches and the real Veylcord APK, on a small app in place of Discord. With a folder in `VEYLCORD_TEST_DOWNLOADS`, they also download the real Discord to it once, and mod that:
@@ -163,11 +172,13 @@ The unit tests run the real engine with our real patches and the real Veylcord A
 VEYLCORD_TEST_DOWNLOADS=/path/to/a/folder ./gradlew :launcher:testDebugUnitTest
 ```
 
-Tested on December 16, 2026, on a Windows computer:
+Tested on December 16, 2026, on a Windows computer, and the Git log and the new screens on December 18:
 
 | What | Result |
 | --- | --- |
-| Unit tests | 68 passed |
+| Unit tests | 74 passed. The one that downloads the real Discord was skipped, without `VEYLCORD_TEST_DOWNLOADS` |
+| The Git log's GitHub code, against a server on the computer: pages, the number of commits, kept answers asked for again with their `ETag`, GitHub's limit with its end, and answers that are too large | Right |
+| The answers that the Git log reads, compared with real ones from GitHub for this repository | Same fields |
 | Discord 352.6 downloaded from the real servers, checked, and modded by the launcher's own code | All four APKs signed, with the right package, versions, and Veylcord |
 | Downloads that break off, continue, start over, or come from the second server | Complete and correct |
 | Canceling during a download, during the checks, and with connections made to behave like Android's | It ends, and nothing that was downloaded is lost |
@@ -178,10 +189,11 @@ Tested on December 16, 2026, on a Windows computer:
 | Memory for modding Discord | About 430 MB in total, and less than 64 MB of it for Java |
 | Every class and method that the patches take from the launcher | All there |
 | Every framework call in the APK, compared with the API of Android 9 | All exist, are behind a version check, or belong to parts of libraries that the launcher doesn't use |
-| All screens in all of their states, drawn by the launcher's own code in Android Studio's layout engine, in Turkish and English: 320 to 1024 dp wide, upright and sideways, and with text of up to twice the size | Nothing cut off |
+| All screens in all of their states, the Git log included, drawn by the launcher's own code in Android Studio's layout engine, in Turkish and English: 320 to 1024 dp wide, upright and sideways, and with text of up to twice the size | Nothing cut off. Words only break where text twice the size doesn't leave room for them, such as long file names |
 
 Not tested yet:
 
+- **The Git log and the new screens on a phone,** and with GitHub's real limit reached.
 - **The launcher's whole way on a phone.** The modded Discord has started on a real phone, and Veylcord's settings opened in it. Updates, broken downloads, and other phones have only been tested on the computer, where the emulator does not run.
 - A release on GitHub, and an update from there, as there is no release yet.
 

@@ -5,6 +5,7 @@ import android.os.Bundle
 import android.view.WindowManager
 import app.veylcord.launcher.ui.AppActivity
 import app.veylcord.launcher.ui.DetailsActivity
+import app.veylcord.launcher.ui.HistoryActivity
 import app.veylcord.launcher.ui.HomeScreen
 import app.veylcord.launcher.ui.InstallActivity
 import app.veylcord.launcher.ui.SettingsActivity
@@ -33,6 +34,8 @@ internal class MainActivity : AppActivity(), HomeScreen.Actions {
     override fun openRun() = open(InstallActivity::class.java)
 
     override fun openUpdates() = open(UpdatesActivity::class.java)
+
+    override fun openHistory() = open(HistoryActivity::class.java)
 
     override fun openDetails() = open(DetailsActivity::class.java)
 

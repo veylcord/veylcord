@@ -9,6 +9,8 @@ internal data class Notes(
     val publishedAt: Instant?,
     val url: String,
     val groups: List<Group>,
+    /** The release's tag in Git. */
+    val tag: String? = null,
 ) {
     data class Group(
         val kind: Kind,
@@ -29,12 +31,10 @@ private data class ReleaseAnswer(
     val body: String? = null,
 )
 
-/** Gets the notes of the latest release of [repository] from GitHub. Returns null if there is no release yet. */
-internal fun Opener.fetchNotes(repository: String): Notes? =
-    getIfThere("https://api.github.com/repos/$repository/releases/latest") { input ->
-        val bytes = input.readAtMost(MAX_BYTES) ?: throw ProblemException(Problem.UPDATE_INVALID, "The notes are too long")
-        parseRelease(bytes.decodeToString())
-    }
+/** Gets the notes of the latest release from GitHub. Returns null if there is no release yet. */
+internal fun GitHub.notes(maxAge: Long): Notes? = get("/releases/latest", maxAge)?.let { parseRelease(it.body) }
+
+internal fun Opener.fetchNotes(repository: String): Notes? = GitHub(this, repository).notes(maxAge = 0)
 
 internal fun parseRelease(text: String): Notes = json.decodeFromString<ReleaseAnswer>(text).run {
     Notes(
@@ -42,6 +42,7 @@ internal fun parseRelease(text: String): Notes = json.decodeFromString<ReleaseAn
         publishedAt = published_at?.let(Instant::parse),
         url = html_url,
         groups = parseNotes(body.orEmpty()),
+        tag = tag_name,
     )
 }
 
@@ -100,4 +101,3 @@ private val AUTHOR = Regex(" by @\\S+ in https?://\\S+$")
 private val IMAGE = Regex("!\\[[^]]*]\\([^)]*\\)")
 private val LINK = Regex("\\[([^]]*)]\\([^)]*\\)")
 private val EMPHASIS = Regex("\\*\\*|__|`")
-private const val MAX_BYTES = 1024 * 1024

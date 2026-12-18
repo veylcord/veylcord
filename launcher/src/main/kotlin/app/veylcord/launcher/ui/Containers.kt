@@ -76,3 +76,77 @@ internal class ButtonBar(context: Context, attributes: AttributeSet?) : ViewGrou
 
     private val isRightToLeft get() = layoutDirection == View.LAYOUT_DIRECTION_RTL
 }
+
+/**
+ * Things next to each other from the start, [gap] apart, or below each other if they don't fit, [stackGap] apart.
+ */
+internal class Wrap(context: Context, attributes: AttributeSet?, private val gap: Int, private val stackGap: Int) :
+    ViewGroup(context, attributes) {
+    constructor(context: Context, gap: Int) : this(context, null, gap, 0)
+
+    /** As numbers side by side, from a layout. */
+    constructor(context: Context, attributes: AttributeSet?) :
+        this(context, attributes, (32 * context.resources.displayMetrics.density).toInt(), (10 * context.resources.displayMetrics.density).toInt())
+
+    private var isStacked = false
+
+    private val shown get() = (0 until childCount).map(::getChildAt).filter { it.visibility != GONE }
+
+    override fun onMeasure(widthSpec: Int, heightSpec: Int) {
+        val width = MeasureSpec.getSize(widthSpec)
+        val inner = width - paddingLeft - paddingRight
+        val unbound = MeasureSpec.makeMeasureSpec(0, MeasureSpec.UNSPECIFIED)
+        val views = shown
+        views.forEach { it.measure(unbound, unbound) }
+        isStacked = views.sumOf { it.measuredWidth } + gap * max(0, views.size - 1) > inner
+        if (isStacked) views.forEach { it.measure(MeasureSpec.makeMeasureSpec(inner, MeasureSpec.AT_MOST), unbound) }
+        val content = when {
+            views.isEmpty() -> 0
+            isStacked -> views.sumOf { it.measuredHeight } + stackGap * (views.size - 1)
+            else -> views.maxOf { it.measuredHeight }
+        }
+        setMeasuredDimension(width, content + paddingTop + paddingBottom)
+    }
+
+    override fun onLayout(changed: Boolean, left: Int, top: Int, right: Int, bottom: Int) {
+        var x = paddingStart
+        var y = paddingTop
+        for (view in shown) {
+            val start = if (isStacked) paddingStart else x
+            val place = if (layoutDirection == View.LAYOUT_DIRECTION_RTL) width - start - view.measuredWidth else start
+            view.layout(place, y, place + view.measuredWidth, y + view.measuredHeight)
+            if (isStacked) y += view.measuredHeight + stackGap else x += view.measuredWidth + gap
+        }
+    }
+}
+
+/**
+ * A name with its value after it, in a column of names that are all [nameWidth] wide.
+ * The value goes below the name if a part of it that can't be broken doesn't fit next to it.
+ */
+internal class NamedValue(context: Context, private val nameWidth: Int) : LinearLayout(context) {
+    private val nameBeside = LayoutParams(nameWidth, LayoutParams.WRAP_CONTENT)
+    private val valueBeside = LayoutParams(0, LayoutParams.WRAP_CONTENT, 1f)
+    private val nameAbove = LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT)
+    private val valueBelow = LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT)
+
+    override fun onMeasure(widthSpec: Int, heightSpec: Int) {
+        val value = getChildAt(1) as android.widget.TextView
+        val room = MeasureSpec.getSize(widthSpec) - paddingLeft - paddingRight - nameWidth
+        var widest = 0f
+        var start = 0
+        val text = value.text
+        for (index in 0..text.length) {
+            if (index < text.length && text[index] != ' ' && text[index] != '\u200B' && text[index] != '\n') continue
+            widest = max(widest, value.paint.measureText(text, start, index))
+            start = index + 1
+        }
+        val stack = widest > room
+        if (stack != (orientation == VERTICAL)) {
+            orientation = if (stack) VERTICAL else HORIZONTAL
+            getChildAt(0).layoutParams = if (stack) nameAbove else nameBeside
+            value.layoutParams = if (stack) valueBelow else valueBeside
+        }
+        super.onMeasure(widthSpec, heightSpec)
+    }
+}

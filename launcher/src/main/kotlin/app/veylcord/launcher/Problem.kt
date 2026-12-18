@@ -22,10 +22,16 @@ internal enum class Problem(val message: Int) {
     REMOVE_FAILED(R.string.problem_remove_failed),
     UPDATE_UNREACHABLE(R.string.problem_update_unreachable),
     UPDATE_INVALID(R.string.problem_update_invalid),
+
+    /** GitHub has answered too many requests from this network. */
+    GITHUB_LIMITED(R.string.problem_github_limited),
+
+    /** An answer that is too large to read on a phone. */
+    TOO_LARGE(R.string.problem_too_large),
     UNEXPECTED(R.string.problem_unexpected),
 }
 
-internal class ProblemException(
+internal open class ProblemException(
     val problem: Problem,
     details: String? = null,
     cause: Throwable? = null,

@@ -11,6 +11,9 @@ import android.view.animation.PathInterpolator
 internal object Motion {
     private const val MEDIUM = 240L
 
+    /** For something that comes in. */
+    const val SHORT = 200L
+
     /** Between two updates of a progress, so it looks like one movement. */
     const val PROGRESS = 320L
 

@@ -1,0 +1,154 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+              android:id="@+id/root"
+              android:layout_width="match_parent"
+              android:layout_height="match_parent"
+              android:orientation="vertical">
+
+    <include layout="@layout/bar"/>
+
+    <ScrollView
+            android:id="@+id/scroll"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent">
+
+        <app.veylcord.launcher.ui.Column
+                android:id="@+id/content"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_gravity="center_horizontal"
+                android:paddingBottom="32dp">
+
+            <TextView
+                    android:id="@+id/page_title"
+                    style="@style/Page.Headline"
+                    android:layout_marginTop="8dp"
+                    android:accessibilityHeading="true"
+                    android:text="@string/history"/>
+
+            <TextView
+                    style="@style/Page.Body"
+                    android:layout_marginTop="8dp"
+                    android:text="@string/history_intro"/>
+
+            <app.veylcord.launcher.ui.Wrap
+                    android:id="@+id/stats"
+                    style="@style/Page"
+                    android:layout_marginTop="24dp"
+                    android:visibility="gone">
+
+                <LinearLayout
+                        android:id="@+id/stat_branch"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:focusable="true"
+                        android:orientation="vertical">
+
+                    <TextView
+                            android:id="@+id/branch"
+                            style="@style/Text.Value.Live"
+                            android:ellipsize="end"
+                            android:maxLines="1"/>
+
+                    <TextView
+                            android:id="@+id/branch_label"
+                            style="@style/Text.Meta"
+                            android:text="@string/history_branch"/>
+                </LinearLayout>
+
+                <LinearLayout
+                        android:id="@+id/stat_tag"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:focusable="true"
+                        android:orientation="vertical">
+
+                    <TextView
+                            android:id="@+id/tag"
+                            style="@style/Text.Value.Live"
+                            android:ellipsize="end"
+                            android:maxLines="1"/>
+
+                    <TextView
+                            android:id="@+id/tag_label"
+                            style="@style/Text.Meta"
+                            android:text="@string/history_tag"/>
+                </LinearLayout>
+
+                <LinearLayout
+                        android:id="@+id/stat_count"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:focusable="true"
+                        android:orientation="vertical">
+
+                    <TextView
+                            android:id="@+id/count"
+                            style="@style/Text.Value.Live"
+                            android:maxLines="1"/>
+
+                    <TextView
+                            android:id="@+id/count_label"
+                            style="@style/Text.Meta"
+                            android:text="@string/history_count"/>
+                </LinearLayout>
+            </app.veylcord.launcher.ui.Wrap>
+
+            <app.veylcord.launcher.ui.StatusView
+                    android:id="@+id/source"
+                    style="@style/Page.Meta"
+                    android:layout_marginTop="16dp"
+                    android:visibility="gone"/>
+
+            <include
+                    android:id="@+id/stats_line"
+                    layout="@layout/line"
+                    android:layout_width="match_parent"
+                    android:layout_height="1dp"
+                    android:layout_marginStart="@dimen/page"
+                    android:layout_marginTop="16dp"
+                    android:layout_marginEnd="@dimen/page"/>
+
+            <app.veylcord.launcher.ui.StateBox
+                    android:id="@+id/state"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:visibility="gone"/>
+
+            <LinearLayout
+                    android:id="@+id/commits"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="4dp"
+                    android:orientation="vertical"/>
+
+            <LinearLayout
+                    android:id="@+id/footer"
+                    style="@style/Page"
+                    android:layout_marginTop="12dp"
+                    android:gravity="center_horizontal"
+                    android:orientation="vertical">
+
+                <app.veylcord.launcher.ui.ProgressLine
+                        android:id="@+id/more_progress"
+                        android:layout_width="120dp"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="16dp"
+                        android:layout_marginBottom="16dp"
+                        android:visibility="gone"/>
+
+                <TextView
+                        android:id="@+id/footer_note"
+                        style="@style/Text.Meta"
+                        android:gravity="center"
+                        android:visibility="gone"/>
+
+                <Button
+                        android:id="@+id/load_more"
+                        style="@style/Button.Plain"
+                        android:layout_gravity="center_horizontal"
+                        android:visibility="gone"/>
+            </LinearLayout>
+        </app.veylcord.launcher.ui.Column>
+    </ScrollView>
+</LinearLayout>

@@ -23,6 +23,7 @@ internal class HomeScreen(private val root: View, private val actions: Actions, 
         fun openRun()
         fun openApp()
         fun openUpdates()
+        fun openHistory()
         fun openDetails()
         fun openSettings()
         fun remove()
@@ -46,11 +47,12 @@ internal class HomeScreen(private val root: View, private val actions: Actions, 
     private val noticeBody: TextView = root.findViewById(R.id.notice_body)
     private val noticeAction: Button = root.findViewById(R.id.notice_action)
     private val versions: VersionTable = root.findViewById(R.id.versions)
+    private val versionsTitle: View = root.findViewById(R.id.versions_title)
     private val facts: View = root.findViewById(R.id.facts)
-    private val factsLine: View = root.findViewById(R.id.actions_line)
     private val updated: FactView = root.findViewById(R.id.updated)
     private val size: FactView = root.findViewById(R.id.size)
     private val updates: RowView = root.findViewById(R.id.updates)
+    private val history: RowView = root.findViewById(R.id.history)
     private val details: RowView = root.findViewById(R.id.details)
     private val keep: RowView = root.findViewById(R.id.keep)
     private val remove: RowView = root.findViewById(R.id.remove)
@@ -65,6 +67,7 @@ internal class HomeScreen(private val root: View, private val actions: Actions, 
         root.findViewById<View>(R.id.notice_close).setOnClickListener { actions.closeNotice() }
         root.findViewById<View>(R.id.page_size).isVisible = !hasUsualPageSize
         updates.setOnClickListener { actions.openUpdates() }
+        history.setOnClickListener { actions.openHistory() }
         details.setOnClickListener { actions.openDetails() }
         keep.setOnClickListener { actions.install() }
         remove.setOnClickListener { actions.remove() }
@@ -83,15 +86,17 @@ internal class HomeScreen(private val root: View, private val actions: Actions, 
         showNotice(state)
 
         versions.isVisible = state.target != null
-        versions.show(versionsOf(context, state))
+        versionsTitle.isVisible = state.target != null
+        versions.show(versionsOf(context, state, canUpdate))
         val app = state.installed?.app
         facts.isVisible = app != null
-        factsLine.isVisible = app != null
         updated.show(app?.let { context.dateTime(it.updatedAt) })
         size.show(app?.let { context.size(it.bytes) })
 
         badge.isVisible = hasUpdate(state)
         updates.show(updatesText(state, canUpdate))
+        history.isVisible = canUpdate
+        history.show(historyText(context, state))
         remove.isVisible = state.installed != null
         remove.isEnabled = !state.isBusy
         showButtons(state, run, launcher)
@@ -155,6 +160,7 @@ internal class HomeScreen(private val root: View, private val actions: Actions, 
                 },
             ),
             if (isDeclined) Tone.WARNING else Tone.BAD,
+            icon = if (isDeclined) R.drawable.ic_warning else R.drawable.ic_error,
         )
         noticeBody.show(context.getString(failure.problem.message))
         noticeAction.setText(if (run != null) R.string.action_show else R.string.action_copy_details)
@@ -238,30 +244,50 @@ internal fun checkText(context: Context, check: Check, canUpdate: Boolean): Pair
     }
 }
 
-internal fun versionsOf(context: Context, state: State): List<VersionTable.Entry> {
+/** What is installed, next to what there is. */
+internal fun versionsOf(context: Context, state: State, canUpdate: Boolean): List<VersionTable.Entry> {
     val target = state.target ?: return emptyList()
     val installed = state.installed
     val launcher = state.update as? Update.Launcher
-    val own = BuildConfig.VERSION_NAME
+    val check = state.check
+    fun status(isInstalled: Boolean, isNewer: Boolean) = when {
+        !isInstalled -> VersionTable.Status.MISSING
+        isNewer -> VersionTable.Status.UPDATE
+        !canUpdate -> VersionTable.Status.OFFLINE
+        check.isRunning -> VersionTable.Status.CHECKING
+        check.failure != null -> VersionTable.Status.FAILED
+        // What an earlier start of the launcher found isn't kept, as it's soon out of date.
+        check.hasRelease == null -> VersionTable.Status.UNKNOWN
+        else -> VersionTable.Status.CURRENT
+    }
+    val module = installed?.let { it.module?.versionName ?: context.getString(R.string.version_unknown) }
     return listOf(
         VersionTable.Entry(
             R.string.veylcord,
-            installed?.let { it.module?.versionName ?: context.getString(R.string.version_unknown) },
+            R.drawable.ic_mark_line,
+            module,
             target.moduleName,
-            installed != null && (installed.module?.versionCode ?: 0) < target.moduleCode,
+            status(installed != null, installed != null && (installed.module?.versionCode ?: 0) < target.moduleCode),
         ),
         VersionTable.Entry(
             R.string.discord,
+            R.drawable.ic_package,
             installed?.discord?.label,
             target.discord.label,
-            installed != null && installed.discord.code < target.discord.code,
+            status(installed != null, installed != null && installed.discord.code < target.discord.code),
         ),
-        // Without a look at the server, nobody knows whether there is a newer launcher.
         VersionTable.Entry(
             R.string.launcher,
-            own,
-            launcher?.versionName ?: own.takeIf { state.check.hasRelease == true },
-            launcher != null,
+            R.drawable.ic_download,
+            BuildConfig.VERSION_NAME,
+            launcher?.versionName,
+            status(isInstalled = true, isNewer = launcher != null),
         ),
     )
+}
+
+/** The newest commit, for the row that opens the Git log. */
+internal fun historyText(context: Context, state: State): String {
+    val latest = state.news.changes.firstOrNull() ?: return context.getString(R.string.history_body)
+    return context.getString(R.string.history_latest, latest.title, context.ago(latest.time).replace(' ', '\u00A0'))
 }

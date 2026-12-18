@@ -80,6 +80,7 @@
                             style="@style/Text.Value.Live"/>
 
                     <TextView
+                            android:id="@+id/received_label"
                             style="@style/Text.Meta"
                             android:text="@string/number_received"/>
                 </LinearLayout>
@@ -96,6 +97,7 @@
                             style="@style/Text.Value.Live"/>
 
                     <TextView
+                            android:id="@+id/speed_label"
                             style="@style/Text.Meta"
                             android:text="@string/number_speed"/>
                 </LinearLayout>
@@ -112,10 +114,25 @@
                             style="@style/Text.Value.Live"/>
 
                     <TextView
+                            android:id="@+id/remaining_label"
                             style="@style/Text.Meta"
                             android:text="@string/number_remaining"/>
                 </LinearLayout>
             </LinearLayout>
+
+            <TextView
+                    android:id="@+id/file"
+                    style="@style/Page.Meta"
+                    android:layout_marginTop="16dp"
+                    android:ellipsize="middle"
+                    android:singleLine="true"
+                    android:visibility="gone"/>
+
+            <app.veylcord.launcher.ui.StatusView
+                    android:id="@+id/verification"
+                    style="@style/Page"
+                    android:layout_marginTop="8dp"
+                    android:visibility="gone"/>
 
             <app.veylcord.launcher.ui.StageList
                     android:id="@+id/stages"

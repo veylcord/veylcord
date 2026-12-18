@@ -2,10 +2,12 @@
 <resources>
     <attr name="title" format="string"/>
     <attr name="body" format="string"/>
+    <attr name="icon" format="reference"/>
 
     <declare-styleable name="RowView">
         <attr name="title"/>
         <attr name="body"/>
+        <attr name="icon"/>
         <attr name="trailing" format="enum">
             <enum name="none" value="0"/>
             <enum name="next" value="1"/>
@@ -16,6 +18,7 @@
 
     <declare-styleable name="FactView">
         <attr name="title"/>
+        <attr name="icon"/>
         <attr name="copyable" format="boolean"/>
     </declare-styleable>
 </resources>

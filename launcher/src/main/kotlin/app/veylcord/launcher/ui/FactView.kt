@@ -22,6 +22,10 @@ internal class FactView(context: Context, attributes: AttributeSet?) : ViewGroup
     private val label = textView(context, R.style.Text_Body)
     private val value = textView(context, R.style.Text_Value)
     private val icon = ImageView(context)
+
+    /** What the line is about, at its start. */
+    private val glyph = iconView(context, 0)
+    private val hasGlyph: Boolean
     private val isCopyable: Boolean
     private val gap = dp(16)
     private var isStacked = false
@@ -36,7 +40,13 @@ internal class FactView(context: Context, attributes: AttributeSet?) : ViewGroup
         val values = context.obtainStyledAttributes(attributes, R.styleable.FactView)
         label.text = values.getString(R.styleable.FactView_title)
         isCopyable = values.getBoolean(R.styleable.FactView_copyable, false)
+        val glyphId = values.getResourceId(R.styleable.FactView_icon, 0)
+        hasGlyph = glyphId != 0
         values.recycle()
+        if (hasGlyph) {
+            glyph.setImageResource(glyphId)
+            addView(glyph)
+        }
         icon.setImageResource(R.drawable.ic_copy)
         icon.setColorFilter(context.getColor(R.color.text_faint))
         addView(label)
@@ -57,9 +67,13 @@ internal class FactView(context: Context, attributes: AttributeSet?) : ViewGroup
 
     fun paint(color: Int) = value.setTextColor(context.getColor(color))
 
+    /** The room that the icon at the start takes. */
+    private val lead get() = if (hasGlyph) dp(GLYPH + GLYPH_GAP) else 0
+
     override fun onMeasure(widthSpec: Int, heightSpec: Int) {
         val width = MeasureSpec.getSize(widthSpec)
-        val inner = width - paddingLeft - paddingRight
+        val inner = width - paddingLeft - paddingRight - lead
+        if (hasGlyph) glyph.measure(MeasureSpec.makeMeasureSpec(dp(GLYPH), MeasureSpec.EXACTLY), MeasureSpec.makeMeasureSpec(dp(GLYPH), MeasureSpec.EXACTLY))
         val unbound = MeasureSpec.makeMeasureSpec(0, MeasureSpec.UNSPECIFIED)
         label.measure(unbound, unbound)
         value.measure(unbound, unbound)
@@ -85,14 +99,17 @@ internal class FactView(context: Context, attributes: AttributeSet?) : ViewGroup
         }
         fun middle(view: View) = (height - view.measuredHeight) / 2
         val end = width - paddingEnd
+        val start = paddingStart + lead
         if (isCopyable) place(icon, end - icon.measuredWidth, middle(icon))
         if (isStacked) {
             val y = (height - label.measuredHeight - dp(2) - value.measuredHeight) / 2
-            place(label, paddingStart, y)
-            place(value, paddingStart, y + label.measuredHeight + dp(2))
+            place(label, start, y)
+            place(value, start, y + label.measuredHeight + dp(2))
+            if (hasGlyph) place(glyph, paddingStart, y + (label.measuredHeight - glyph.measuredHeight) / 2)
         } else {
-            place(label, paddingStart, middle(label))
+            place(label, start, middle(label))
             place(value, end - value.measuredWidth, middle(value))
+            if (hasGlyph) place(glyph, paddingStart, middle(glyph))
         }
     }
 
@@ -105,6 +122,8 @@ internal class FactView(context: Context, attributes: AttributeSet?) : ViewGroup
 
     private companion object {
         const val ICON = 18
+        const val GLYPH = 20
+        const val GLYPH_GAP = 16
     }
 }
 

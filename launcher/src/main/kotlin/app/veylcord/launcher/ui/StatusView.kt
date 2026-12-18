@@ -4,6 +4,7 @@ import android.animation.ValueAnimator
 import android.content.Context
 import android.graphics.Canvas
 import android.graphics.Paint
+import android.graphics.drawable.Drawable
 import android.util.AttributeSet
 import android.widget.TextView
 import app.veylcord.launcher.R
@@ -20,11 +21,16 @@ internal enum class Tone(val color: Int) {
     INFO(R.color.info),
 }
 
-/** A line of text with a dot, for the state of something. The dot fades in and out while something goes on. */
+/**
+ * A line of text with a dot or a small icon, for the state of something.
+ * The dot fades in and out while something goes on. Icons are for states that are worth more than a color.
+ */
 internal class StatusView(context: Context, attributes: AttributeSet?) : TextView(context, attributes, 0, R.style.Text_Meta) {
     private val paint = Paint(Paint.ANTI_ALIAS_FLAG)
     private val radius = dp(3.5f)
-    private val space = dp(16)
+    private var space = dp(DOT_SPACE)
+    private var icon: Drawable? = null
+    private var iconId: Int? = null
     private var isWorking = false
     private var animator: ValueAnimator? = null
 
@@ -36,9 +42,19 @@ internal class StatusView(context: Context, attributes: AttributeSet?) : TextVie
         paint.color = context.getColor(Tone.QUIET.color)
     }
 
-    fun show(value: CharSequence, tone: Tone, isWorking: Boolean = false) {
+    /** [icon] takes the place of the dot. */
+    fun show(value: CharSequence, tone: Tone, isWorking: Boolean = false, icon: Int? = null) {
         show(value)
         paint.color = context.getColor(tone.color)
+        if (icon != iconId) {
+            iconId = icon
+            this.icon = icon?.let { context.getDrawable(it)!!.mutate() }
+            // Padding that was set from outside stays.
+            val outside = paddingStart - space
+            space = dp(if (icon == null) DOT_SPACE else ICON_SPACE)
+            setPaddingRelative(outside + space, paddingTop, paddingEnd, paddingBottom)
+        }
+        this.icon?.setTint(paint.color)
         this.isWorking = isWorking
         animateDot()
         invalidate()
@@ -68,9 +84,27 @@ internal class StatusView(context: Context, attributes: AttributeSet?) : TextVie
         super.onDraw(canvas)
         val layout = layout ?: return
         val time = animator?.animatedValue as? Float
-        paint.alpha = if (time == null) 255 else 90 + (165 * abs(sin(time * Math.PI))).toInt()
+        val alpha = if (time == null) 255 else 90 + (165 * abs(sin(time * Math.PI))).toInt()
         val middle = (layout.getLineTop(0) + layout.getLineBottom(0)) / 2f + totalPaddingTop
-        val start = paddingStart - space + radius
-        canvas.drawCircle(if (layoutDirection == LAYOUT_DIRECTION_RTL) width - start else start, middle, radius, paint)
+        val icon = icon
+        val start = paddingStart - space
+        if (icon != null) {
+            val size = dp(ICON)
+            val left = if (layoutDirection == LAYOUT_DIRECTION_RTL) width - start - size else start
+            val top = (middle - size / 2f).toInt()
+            icon.setBounds(left, top, left + size, top + size)
+            icon.alpha = alpha
+            icon.draw(canvas)
+            return
+        }
+        paint.alpha = alpha
+        val center = start + radius
+        canvas.drawCircle(if (layoutDirection == LAYOUT_DIRECTION_RTL) width - center else center, middle, radius, paint)
+    }
+
+    private companion object {
+        const val DOT_SPACE = 16
+        const val ICON = 15
+        const val ICON_SPACE = 21
     }
 }

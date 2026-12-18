@@ -11,14 +11,16 @@
     <dimen name="dock_bottom">12dp</dimen>
     <dimen name="row">64dp</dimen>
     <dimen name="fact">44dp</dimen>
-    <dimen name="stage">36dp</dimen>
+    <dimen name="stage">40dp</dimen>
+    <!-- Where the texts of rows with an icon start, after the page's edge -->
+    <dimen name="keyline">36dp</dimen>
     <dimen name="group">32dp</dimen>
 
     <dimen name="corner">8dp</dimen>
     <dimen name="corner_sheet">16dp</dimen>
 
     <!-- For small screens. The other folders have more room for it. -->
-    <dimen name="mark_home">64dp</dimen>
+    <dimen name="mark_home">44dp</dimen>
     <dimen name="mark_install">88dp</dimen>
     <dimen name="mark_top">16dp</dimen>
     <dimen name="amount">40dp</dimen>

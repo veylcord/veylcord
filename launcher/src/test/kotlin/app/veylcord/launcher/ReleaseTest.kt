@@ -109,9 +109,11 @@ class ReleaseTest {
               }
             ]
         """.trimIndent()
-        val (first, second) = parseChanges(text)
-        assertEquals(listOf("octocat", "7fd1a60", "Merge pull request #6"), listOf(first.author, first.id, first.title))
+        val (first, second) = parseCommits(text)
+        assertEquals(listOf("octocat", "7fd1a60", "Merge pull request #6"), listOf(first.author, first.shortId, first.title))
+        assertEquals("New line at end of file.", first.body)
         assertEquals("2012-03-06T23:06:50Z", first.time.toString())
         assertEquals("cameronmcefee", second.author)
+        assertEquals("", second.body)
     }
 }
