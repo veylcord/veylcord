@@ -11,6 +11,7 @@ export const Setting = {
     VeylcordSourceRepository: 'VeylcordSourceRepository',
     VeylcordLicense: 'VeylcordLicense',
     Reload: 'Reload',
+    VeylcordSetupGuide: 'VeylcordSetupGuide',
     VeylcordDeveloperMode: 'VeylcordDeveloperMode',
     VeylcordEnterRecoveryMode: 'VeylcordEnterRecoveryMode',
 

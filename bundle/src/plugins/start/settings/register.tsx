@@ -14,6 +14,7 @@ import VeylcordDiscordSetting from './definitions/VeylcordDiscordSetting'
 import VeylcordLicenseSetting from './definitions/VeylcordLicenseSetting'
 import VeylcordNetworkSetting from './definitions/VeylcordNetworkSetting'
 import VeylcordSetting from './definitions/VeylcordSetting'
+import VeylcordSetupGuideSetting from './definitions/VeylcordSetupGuideSetting'
 import VeylcordSourceRepositorySetting from './definitions/VeylcordSourceRepositorySetting'
 import VeylcordThemesSetting from './definitions/VeylcordThemesSetting'
 import VeylcordVersionSetting from './definitions/VeylcordVersionSetting'
@@ -26,6 +27,7 @@ registerSettingsItems({
     [Setting.VeylcordLicense]: VeylcordLicenseSetting,
     [Setting.VeylcordDiscord]: VeylcordDiscordSetting,
     [Setting.Reload]: ReloadSetting,
+    [Setting.VeylcordSetupGuide]: VeylcordSetupGuideSetting,
     [Setting.VeylcordDeveloperMode]: VeylcordDeveloperModeSetting,
     [Setting.VeylcordVersion]: VeylcordVersionSetting,
     [Setting.ReactVersion]: ReactVersionSetting,

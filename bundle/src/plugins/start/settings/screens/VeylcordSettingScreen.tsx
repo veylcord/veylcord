@@ -41,6 +41,7 @@ export default function VeylcordSettingScreen() {
                                 {
                                     label: 'Actions',
                                     settings: [
+                                        Setting.VeylcordSetupGuide,
                                         Setting.Reload,
                                         Setting.VeylcordEnterRecoveryMode,
                                     ],
